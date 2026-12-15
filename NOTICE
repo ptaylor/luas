@@ -1,0 +1,46 @@
+Luas next tram — licensing and attribution notice
+==================================================
+
+Copyright (c) 2026 ptaylor
+
+1. Code and original documentation
+   index.html, js/luas.js, js/app.js, sw.js, manifest.webmanifest,
+   test/*.js, test/fixtures/*.xml (snapshot structure), tools/make-icons.sh,
+   tools/refresh-stops.sh, worker/luas-forecast.js, worker/wrangler.toml,
+   publish.sh, package.json, README.md and AGENTS.md are licensed under the
+   MIT License; see LICENSE.
+
+2. Luas stop data and live forecasts (Transport Infrastructure Ireland)
+   js/stops.js is a machine-generated transformation of the stop list published
+   by Transport Infrastructure Ireland (TII) through its Luas Forecasting API:
+
+     https://luasforecasts.rpa.ie/xml/get.ashx?action=stops&encrypt=false
+
+   and the real-time forecasts shown by the app are retrieved from:
+
+     https://luasforecasts.rpa.ie/xml/get.ashx?action=forecast&stop=<code>&encrypt=false
+
+   The browser requests forecasts through a small Cloudflare Worker relay
+   (worker/luas-forecast.js, deployed at luas-forcast.pftylr.workers.dev) that
+   adds CORS headers; the relay is project code under the MIT Licence and does
+   not alter or store the forecast data.
+
+   TII publishes the Luas Forecasts and Luas Stops datasets under the Creative
+   Commons Attribution 4.0 International licence (CC BY 4.0):
+   https://creativecommons.org/licenses/by/4.0/
+
+   Attribution: Transport Infrastructure Ireland (TII), Luas Forecasting API.
+   Changes: the XML stop list has been converted to a JavaScript module with
+   line names mapped to red/green ids and coordinates rounded to six decimal
+   places. Forecasts are parsed in the browser and are not stored or
+   redistributed by this project. The XML fixtures under test/fixtures/ are
+   small snapshots captured to test the parser.
+
+   Luas is a service operated under the Transport Infrastructure Ireland
+   brand. This project is an independent interface and is not affiliated with
+   or endorsed by TII or Luas.
+
+3. Third-party assets
+   No third-party code, fonts, images, analytics or icons are bundled. The
+   interface uses system fonts and hand-written SVG. The PWA icons are
+   generated from those SVGs by tools/make-icons.sh using ImageMagick.

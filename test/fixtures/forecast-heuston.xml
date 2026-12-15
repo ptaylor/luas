@@ -1,0 +1,5 @@
+<!-- Snapshot fixture for tests, not live data.
+     Source: Transport Infrastructure Ireland, Luas Forecasting API (CC BY 4.0)
+     https://luasforecasts.rpa.ie/xml/get.ashx?action=forecast&stop=heu&encrypt=false
+     Retrieved: 2026-12-15. Captured with AI assistance: Claude Code (DeepSeek Flash / deepseek-flash, effort: high) -->
+<stopInfo created="2026-12-15T20:06:09" stop="Heuston" stopAbv="HEU"><message>Red Line services operating normally</message><direction name="Inbound"><tram dueMins="2" destination="Connolly" /><tram dueMins="12" destination="The Point" /><tram dueMins="13" destination="The Point" /><tram dueMins="20" destination="Connolly" /><tram dueMins="25" destination="The Point" /><tram dueMins="33" destination="The Point" /><tram dueMins="43" destination="The Point" /></direction><direction name="Outbound"><tram dueMins="3" destination="Tallaght" /><tram dueMins="10" destination="Saggart" /><tram dueMins="14" destination="Tallaght" /><tram dueMins="21" destination="Saggart" /><tram dueMins="27" destination="Tallaght" /><tram dueMins="32" destination="Saggart" /></direction></stopInfo>

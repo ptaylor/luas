@@ -1,0 +1,11 @@
+{
+  "name": "luas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Luas — how long until the next tram to your destination. A static PWA.",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}

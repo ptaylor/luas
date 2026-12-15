@@ -1,0 +1,5 @@
+<!-- Snapshot fixture for tests, not live data.
+     Source: Transport Infrastructure Ireland, Luas Forecasting API (CC BY 4.0)
+     https://luasforecasts.rpa.ie/xml/get.ashx?action=forecast&stop=ran&encrypt=false
+     Retrieved: 2026-12-15. Captured with AI assistance: Claude Code (DeepSeek Flash / deepseek-flash, effort: high) -->
+<stopInfo created="2026-12-15T20:06:08" stop="Ranelagh" stopAbv="RAN"><message>Green Line services operating normally</message><direction name="Inbound"><tram dueMins="DUE" destination="Broombridge" /><tram dueMins="6" destination="Parnell" /><tram dueMins="11" destination="Broombridge" /><tram dueMins="17" destination="Parnell" /><tram dueMins="27" destination="Broombridge" /><tram dueMins="30" destination="Parnell" /><tram dueMins="43" destination="Parnell" /></direction><direction name="Outbound"><tram dueMins="5" destination="Sandyford" /><tram dueMins="8" destination="Brides Glen" /><tram dueMins="17" destination="Sandyford" /><tram dueMins="23" destination="Brides Glen" /><tram dueMins="36" destination="Brides Glen" /><tram dueMins="40" destination="Sandyford" /></direction></stopInfo>

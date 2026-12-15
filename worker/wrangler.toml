@@ -1,0 +1,7 @@
+# Optional Wrangler config — the Worker is also editable and deployable from the
+# Cloudflare dashboard. Deploy from the repo root with:
+#   npx wrangler deploy --config worker/wrangler.toml
+name = "luas-forcast"
+main = "luas-forecast.js"
+compatibility_date = "2026-12-15"
+workers_dev = true
