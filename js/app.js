@@ -13,6 +13,7 @@ import {
   forecastUrl,
   parseForecastXml,
   tramsToward,
+  earlierOption,
   journeyDirection,
   originsFor,
   nearestOrigins,
@@ -463,7 +464,8 @@ function renderNoTrams() {
   const dest = getStop(state.destinationCode);
   const journey = journeyDirection(state.startCode, state.destinationCode);
   const message = state.forecast?.message;
-  resultEl.replaceChildren(
+  const earlier = earlierOption(state.forecast, state.startCode, state.destinationCode);
+  const nodes = [
     el(
       "div",
       { class: "card notice-card" },
@@ -481,6 +483,47 @@ function renderNoTrams() {
         el("span", { text: "Refresh" }),
       ),
     ),
+  ];
+  if (earlier) nodes.push(buildEarlierCard(earlier, dest, false));
+  resultEl.replaceChildren(...nodes);
+}
+
+function buildEarlierCard(earlier, dest, hasMain) {
+  const elapsed = Date.now() - state.fetchedAt;
+  const shortLabel = `${earlier.stopsShort} stop${earlier.stopsShort === 1 ? "" : "s"} short of ${dest.name}`;
+  const rows = earlier.trams.slice(0, 3).map((tram, i) => {
+    const cd = tramCountdown(tram, elapsed);
+    return el(
+      "div",
+      { class: "earlier-time" },
+      el("span", { class: "earlier-time-value", dataset: { liveEarlier: String(i) }, text: cd.label }),
+      el("small", { dataset: { liveEarlierNote: String(i) }, text: laterNote(tram, cd) }),
+    );
+  });
+  return el(
+    "section",
+    { class: "card earlier-card", "aria-label": hasMain ? "Earlier tram option" : "Closest tram option" },
+    el(
+      "div",
+      { class: "earlier-head" },
+      el("span", { class: "earlier-badge", text: hasMain ? "Earlier option" : "Closest option" }),
+      el("span", { class: "earlier-short", text: shortLabel }),
+    ),
+    el(
+      "div",
+      { class: "earlier-body" },
+      el(
+        "div",
+        { class: "earlier-copy" },
+        el("p", { class: "earlier-kicker", text: "Only goes as far as" }),
+        el("h2", { class: "earlier-dest", text: earlier.stop.name }),
+      ),
+      el("div", { class: "earlier-times" }, rows),
+    ),
+    el("p", {
+      class: "earlier-note",
+      text: `This tram terminates at ${earlier.stop.name} and does not reach ${dest.name}.`,
+    }),
   );
 }
 
@@ -599,6 +642,9 @@ function renderJourney(trams) {
   }
   nodes.push(nextCard);
 
+  const earlier = earlierOption(state.forecast, state.startCode, state.destinationCode);
+  if (earlier) nodes.push(buildEarlierCard(earlier, dest, true));
+
   const later = trams.slice(1, 4);
   if (later.length) {
     const rows = later.map((tram, i) => {
@@ -658,33 +704,44 @@ function updateLive() {
   if (!state.forecast || !state.startCode || !state.destinationCode) return;
   const elapsed = Date.now() - state.fetchedAt;
   const trams = tramsToward(state.forecast, state.startCode, state.destinationCode);
-  if (!trams.length) return;
 
-  const first = trams[0];
-  const cd = tramCountdown(first, elapsed);
-  const value = resultEl.querySelector('[data-live="value"]');
-  if (value) {
-    value.textContent = cd.due ? "Due" : String(cd.minutes);
-    value.classList.toggle("due", cd.due);
-  }
-  const ring = resultEl.querySelector('[data-live="ring"]');
-  if (ring) ring.setAttribute("stroke-dashoffset", String(ringOffset(cd)));
-  const timer = resultEl.querySelector('[data-live="countdown"]');
-  if (timer) timer.setAttribute("aria-label", countdownAria(cd));
+  if (trams.length) {
+    const first = trams[0];
+    const cd = tramCountdown(first, elapsed);
+    const value = resultEl.querySelector('[data-live="value"]');
+    if (value) {
+      value.textContent = cd.due ? "Due" : String(cd.minutes);
+      value.classList.toggle("due", cd.due);
+    }
+    const ring = resultEl.querySelector('[data-live="ring"]');
+    if (ring) ring.setAttribute("stroke-dashoffset", String(ringOffset(cd)));
+    const timer = resultEl.querySelector('[data-live="countdown"]');
+    if (timer) timer.setAttribute("aria-label", countdownAria(cd));
 
-  for (let i = 1; i < Math.min(trams.length, 4); i++) {
-    const tram = trams[i];
-    const lcd = tramCountdown(tram, elapsed);
-    const timeNode = resultEl.querySelector(`[data-live-later="${i}"]`);
-    if (timeNode) timeNode.textContent = lcd.label;
-    const noteNode = resultEl.querySelector(`[data-live-later-note="${i}"]`);
-    if (noteNode) noteNode.textContent = laterNote(tram, lcd);
+    for (let i = 1; i < Math.min(trams.length, 4); i++) {
+      const tram = trams[i];
+      const lcd = tramCountdown(tram, elapsed);
+      const timeNode = resultEl.querySelector(`[data-live-later="${i}"]`);
+      if (timeNode) timeNode.textContent = lcd.label;
+      const noteNode = resultEl.querySelector(`[data-live-later-note="${i}"]`);
+      if (noteNode) noteNode.textContent = laterNote(tram, lcd);
+    }
+
+    const updated = resultEl.querySelector('[data-live="updated"]');
+    if (updated && !state.error) {
+      updated.textContent = `${updatedLabel(elapsed)} · refreshes every ${REFRESH_MS / 1000}s`;
+    }
   }
 
-  const updated = resultEl.querySelector('[data-live="updated"]');
-  if (updated && !state.error) {
-    updated.textContent = `${updatedLabel(elapsed)} · refreshes every ${REFRESH_MS / 1000}s`;
-  }
+  const earlier = earlierOption(state.forecast, state.startCode, state.destinationCode);
+  if (!earlier) return;
+  earlier.trams.slice(0, 3).forEach((tram, i) => {
+    const ecd = tramCountdown(tram, elapsed);
+    const timeNode = resultEl.querySelector(`[data-live-earlier="${i}"]`);
+    if (timeNode) timeNode.textContent = ecd.label;
+    const noteNode = resultEl.querySelector(`[data-live-earlier-note="${i}"]`);
+    if (noteNode) noteNode.textContent = laterNote(tram, ecd);
+  });
 }
 
 /* ------------------------------------------------------------------ data loading */
