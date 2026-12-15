@@ -23,7 +23,10 @@ bundler or runtime dependency.
 
 Working PWA with destination-first flow, geolocation nearest-stop selection,
 manual start override, earlier short-turn/branch options, searchable
-destination picker and live forecasts, covered by `npm test` (33 tests).
+destination picker and live forecasts, covered by `npm test` (35 tests). The
+active app icon is the muted **Sand** design; an unpublished icon study page
+(`icons.html`) previews it with the other variants, all saved as standalone
+SVGs in `icons/alternatives/`.
 Live times work locally on port 8000 and on GitHub Pages through the Cloudflare
 Worker relay in `worker/` (TII's feed sends no CORS header — see "Project
 rules" and `README.md` "Live feed and CORS"). Not yet published. Known gaps are
@@ -57,7 +60,9 @@ shape locally, serve the parent directory and open `/luas/`.
 | `js/app.js` | DOM rendering, searchable destination combobox (`role=combobox` + `role=listbox`, mousedown/touch-safe selection, keyboard navigation), destination-first flow with geolocation nearest stop and manual **From** override, **Use my location** retry, URL state (`?to=…&from=…`), earlier short-turn/branch card (live ticking), live fetch with 30-second refresh, ticking countdown ring, service-worker registration, install prompt, offline/online toasts. |
 | `manifest.webmanifest` | Name, icons, colours, `display: standalone`, relative `start_url: "./"` and `scope: "./"`. |
 | `sw.js` | Service worker: cache-first app shell keyed by `const VERSION` (bumped by `publish.sh`); same-origin GETs only; forecasts are never cached. |
-| `icons/` | `icon.svg` and `icon-maskable.svg` sources plus generated PNGs: `icon-180.png` (apple-touch, opaque), `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`. |
+| `icons/` | Active **Sand** icon: `icon.svg` (rounded, `#e9e3d6` sand, `#2f3639` charcoal tram, `#7d9485` sage accent) and `icon-maskable.svg` (full-bleed, artwork scaled into safe zone), plus generated PNGs: `icon-180.png` (apple-touch, opaque), `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`. The header brand mark in `index.html` uses the same Sand palette. |
+| `icons/alternatives/` | Every icon study variant kept as a standalone full-bleed SVG: `current.svg` (old purple baseline), `sand.svg`, `linen.svg`, `slate.svg`, `graphite.svg`, `clay.svg`, `moss.svg`, `ink.svg`, `profile-linen.svg`, `profile-slate.svg`, `profile-clay.svg`. |
+| `icons.html` | Self-contained icon study page (inline SVG `<symbol>`s, no script, no external assets) showing the original purple icon, Sand (marked in use), six front-on pantograph designs (Linen, Slate, Graphite, Clay, Moss, Ink) and three profile pantograph designs (Profile Linen, Profile Slate, Profile Clay) with home-screen, circle, small-size and maskable safe-zone previews. Not in `SITE_FILES` (study page only); the `icons/alternatives/` SVGs are kept in sync with its symbols. |
 | `tools/make-icons.sh` | Rasterises the flat SVGs with ImageMagick and checks corner transparency/opacity. |
 | `tools/refresh-stops.sh` | Fetches `action=stops` XML from the TII feed and regenerates `js/stops.js` deterministically with Python 3 stdlib. |
 | `worker/luas-forecast.js` | Cloudflare Worker relay: fetches the TII forecast XML server-side, sets CORS headers for the allowed origins, validates the 3-letter stop code, maps upstream errors to 502. Deployed at `https://luas-forcast.pftylr.workers.dev/`. |
@@ -387,7 +392,18 @@ attribute.
 - **Version**: ImageMagick 7 (`magick`); not a runtime dependency.
 - **Best Practices**:
   - Keep the icon art flat (no gradients, filters or dashes) so it rasterises
-    cleanly without an SVG delegate.
+    cleanly without an SVG delegate. The active icon is Sand (`#e9e3d6`
+    ground, `#2f3639` tram, `#7d9485` sage); the old purple remains only as
+    `icons/alternatives/current.svg` and the `Current` baseline in `icons.html`.
+    Icon study symbols in `icons.html` and their standalone copies in
+    `icons/alternatives/` follow the same flat rule and stay inside the
+    central 80% maskable safe zone. To promote a different variant: write its
+    rounded `icons/icon.svg` (background `rx="14"`) and full-bleed
+    `icons/icon-maskable.svg` (background full square, artwork scaled 0.8
+    inside `translate(6.4 6.4)`), update the `In use` tag/footer in
+    `icons.html` and the Sand assertions in `test/pwa.test.js`, update the
+    header brand mark palette in `index.html`, then rerun
+    `./tools/make-icons.sh` and commit the regenerated PNGs.
   - `-background none` must come before the input for the rounded icon; the
     maskable/apple-touch variant is opaque full-bleed.
   - `-strip` keeps PNG output deterministic; rerun the script whenever the SVGs

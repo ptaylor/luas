@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Alternative icon study for Luas next tram: muted palettes and tram pantograph designs, shown at app, maskable and small sizes.">
+<title>Icon alternatives — Luas next tram</title>
+<style>
+/* ------------------------------------------------------------------ page tokens */
+:root {
+  --bg: #f6f3ec;
+  --bg-glow: rgba(93, 125, 110, .12);
+  --card: #fffdf9;
+  --card-2: #f1ece2;
+  --ink: #20242a;
+  --ink-soft: #5a6167;
+  --ink-faint: #737a80;
+  --line: #e4ddd0;
+  --line-strong: #d3c9b8;
+  --accent: #5b7468;
+  --accent-soft: #e7efea;
+  --guide: #c94a67;
+  --shadow-sm: 0 1px 2px rgba(32, 36, 42, .06), 0 8px 18px -12px rgba(32, 36, 42, .22);
+  --shadow-md: 0 2px 4px rgba(32, 36, 42, .05), 0 24px 44px -28px rgba(32, 36, 42, .35);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121315;
+    --bg-glow: rgba(143, 167, 160, .10);
+    --card: #1b1d20;
+    --card-2: #23262a;
+    --ink: #f0ece4;
+    --ink-soft: #b9b5ad;
+    --ink-faint: #98958e;
+    --line: #2e3237;
+    --line-strong: #3d4249;
+    --accent: #9bb8ab;
+    --accent-soft: #1f2a26;
+    --guide: #ff7a95;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 18px -12px rgba(0, 0, 0, .6);
+    --shadow-md: 0 2px 4px rgba(0, 0, 0, .3), 0 24px 44px -28px rgba(0, 0, 0, .8);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: env(safe-area-inset-top) 18px calc(34px + env(safe-area-inset-bottom));
+  color: var(--ink);
+  background:
+    radial-gradient(820px 420px at 8% -8%, var(--bg-glow), transparent 65%),
+    var(--bg);
+  font: 16px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1040px; margin: 0 auto; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+header { margin: 32px 0 22px; }
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 2.45rem);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.05;
+}
+.lede {
+  margin: 10px 0 0;
+  max-width: 46rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 18px;
+}
+.jump {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--accent);
+  text-decoration: none;
+  font-size: .82rem; font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+.jump:hover { border-color: var(--accent); }
+.guide-toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: .82rem; font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--shadow-sm);
+}
+.guide-toggle::before {
+  content: "";
+  width: 14px; height: 14px; border-radius: 4px;
+  border: 1.5px solid var(--line-strong);
+  background: transparent;
+  display: inline-block;
+}
+#guides:checked ~ main .guide-toggle {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+#guides:checked ~ main .guide-toggle::before {
+  border-color: var(--guide);
+  background:
+    linear-gradient(45deg, transparent 43%, var(--guide) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--guide) 43% 57%, transparent 57%);
+}
+
+/* ------------------------------------------------------------------ glance strip */
+.glance {
+  margin: 0 0 26px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+.glance h2 {
+  margin: 0 0 12px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.dock {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+}
+.dock-icon {
+  display: block; width: 62px; height: 62px;
+  border-radius: 15px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  flex: none;
+}
+.dock-icon svg { display: block; width: 100%; height: 100%; }
+
+/* ------------------------------------------------------------------ sections */
+section { margin: 0 0 30px; scroll-margin-top: 16px; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 0 0 12px;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 1.18rem; font-weight: 800; letter-spacing: -.015em;
+}
+.section-note { margin: 0; font-size: .82rem; color: var(--ink-faint); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+@media (min-width: 720px) {
+  .grid.single { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+}
+
+.card {
+  display: flex; flex-direction: column;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+}
+.preview {
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  padding: 20px 12px 22px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 30% 20%, var(--accent-soft), transparent 70%),
+    var(--card-2);
+  flex-wrap: wrap;
+}
+.frame {
+  position: relative;
+  width: 148px; height: 148px;
+  border-radius: 34px;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .45), 0 2px 4px rgba(0, 0, 0, .12);
+}
+.frame svg { display: block; width: 100%; height: 100%; }
+#guides:checked ~ main .frame::after {
+  content: "";
+  position: absolute; inset: 10%;
+  border: 2px dashed var(--guide);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: .9;
+}
+.sizes {
+  display: flex; align-items: flex-end; gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.mask {
+  display: block;
+  overflow: hidden;
+  flex: none;
+  box-shadow: var(--shadow-sm);
+  background: #000;
+}
+.mask svg { display: block; width: 100%; height: 100%; }
+.mask.circle { width: 56px; height: 56px; border-radius: 50%; }
+.mask.rounded { width: 46px; height: 46px; border-radius: 12px; }
+.mask.small { width: 34px; height: 34px; border-radius: 9px; }
+.mask.micro { width: 24px; height: 24px; border-radius: 6px; }
+
+.meta { padding-top: 16px; }
+.card-top {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 6px;
+}
+.card-top h3 {
+  margin: 0;
+  font-size: 1.08rem; font-weight: 800; letter-spacing: -.01em;
+}
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tag.current { background: #efe4fa; color: #5b2d86; }
+.tag.in-use { background: #e2efd9; color: #41602f; }
+@media (prefers-color-scheme: dark) {
+  .tag.current { background: #2b2038; color: #c9a2ff; }
+  .tag.in-use { background: #20301a; color: #9fcf7f; }
+}
+.card p {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: .88rem;
+}
+.swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+.swatch {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--ink-faint);
+  font-size: .68rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.swatch i {
+  display: inline-block;
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .12);
+}
+
+footer {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-faint);
+  font-size: .78rem;
+}
+footer p { margin: 0 0 4px; }
+footer code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .74rem;
+}
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- Icon symbols. Each is a full-bleed 64×64 square with all artwork inside
+     the central 80% maskable safe zone. Flat fills only: no gradients,
+     filters or dashes, so they rasterise cleanly with ImageMagick. -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!-- Current: existing Luas app icon, no pantograph -->
+  <symbol id="icon-current" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#4b1f7a"/>
+    <rect x="17" y="13" width="30" height="32" rx="8" fill="#fffaf2"/>
+    <rect x="21.5" y="18" width="21" height="12" rx="3" fill="#4b1f7a"/>
+    <rect x="21.5" y="33" width="21" height="3" rx="1.5" fill="#c8f169"/>
+    <circle cx="24" cy="40" r="2.2" fill="#4b1f7a"/>
+    <circle cx="40" cy="40" r="2.2" fill="#4b1f7a"/>
+    <rect x="22" y="47" width="4.5" height="5" rx="1.6" fill="#fffaf2"/>
+    <rect x="37.5" y="47" width="4.5" height="5" rx="1.6" fill="#fffaf2"/>
+    <rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#c8f169"/>
+  </symbol>
+
+  <!-- Sand: same silhouette as current, muted sand/slate/sage -->
+  <symbol id="icon-sand" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#e9e3d6"/>
+    <rect x="17" y="13" width="30" height="32" rx="8" fill="#2f3639"/>
+    <rect x="21.5" y="18" width="21" height="12" rx="3" fill="#e9e3d6"/>
+    <rect x="21.5" y="33" width="21" height="3" rx="1.5" fill="#7d9485"/>
+    <circle cx="24" cy="40" r="2.2" fill="#e9e3d6"/>
+    <circle cx="40" cy="40" r="2.2" fill="#e9e3d6"/>
+    <rect x="22" y="47" width="4.5" height="5" rx="1.6" fill="#2f3639"/>
+    <rect x="37.5" y="47" width="4.5" height="5" rx="1.6" fill="#2f3639"/>
+    <rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#7d9485"/>
+  </symbol>
+
+  <!-- Linen: light warm ground, charcoal tram, diamond pantograph, sage accent -->
+  <symbol id="icon-linen" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#e9e1d0"/>
+    <rect x="8" y="6.5" width="48" height="2.4" rx="1.2" fill="#6c665b"/>
+    <path fill-rule="evenodd" d="M32 8.8 40 17 32 25.2 24 17ZM32 12.6 36.2 17 32 21.4 27.8 17Z" fill="#2d3437"/>
+    <rect x="25.5" y="8.2" width="13" height="2.4" rx="1.2" fill="#2d3437"/>
+    <rect x="19" y="25" width="26" height="25" rx="7.5" fill="#2d3437"/>
+    <rect x="22.8" y="29.2" width="18.4" height="10" rx="2.8" fill="#e9e1d0"/>
+    <rect x="22.8" y="41.2" width="18.4" height="2.4" rx="1.2" fill="#7d9485"/>
+    <circle cx="25.2" cy="46.8" r="1.9" fill="#e9e1d0"/>
+    <circle cx="38.8" cy="46.8" r="1.9" fill="#e9e1d0"/>
+    <rect x="22.6" y="49.5" width="4.4" height="4" rx="1.5" fill="#2d3437"/>
+    <rect x="37" y="49.5" width="4.4" height="4" rx="1.5" fill="#2d3437"/>
+    <rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#7d9485"/>
+  </symbol>
+
+  <!-- Slate: muted slate-blue ground, chalk tram and pantograph, mist accent -->
+  <symbol id="icon-slate" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#2c3742"/>
+    <rect x="8" y="6.5" width="48" height="2.4" rx="1.2" fill="#9fb0b3"/>
+    <path fill-rule="evenodd" d="M32 8.8 40 17 32 25.2 24 17ZM32 12.6 36.2 17 32 21.4 27.8 17Z" fill="#f1ede3"/>
+    <rect x="25.5" y="8.2" width="13" height="2.4" rx="1.2" fill="#f1ede3"/>
+    <rect x="19" y="25" width="26" height="25" rx="7.5" fill="#f1ede3"/>
+    <rect x="22.8" y="29.2" width="18.4" height="10" rx="2.8" fill="#2c3742"/>
+    <rect x="22.8" y="41.2" width="18.4" height="2.4" rx="1.2" fill="#8fa7a0"/>
+    <circle cx="25.2" cy="46.8" r="1.9" fill="#2c3742"/>
+    <circle cx="38.8" cy="46.8" r="1.9" fill="#2c3742"/>
+    <rect x="22.6" y="49.5" width="4.4" height="4" rx="1.5" fill="#f1ede3"/>
+    <rect x="37" y="49.5" width="4.4" height="4" rx="1.5" fill="#f1ede3"/>
+    <rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#8fa7a0"/>
+  </symbol>
+
+  <!-- Graphite: warm charcoal, bone tram, muted brass accent -->
+  <symbol id="icon-graphite" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#24262a"/>
+    <rect x="8" y="6.5" width="48" height="2.4" rx="1.2" fill="#8f8a80"/>
+    <path fill-rule="evenodd" d="M32 8.8 40 17 32 25.2 24 17ZM32 12.6 36.2 17 32 21.4 27.8 17Z" fill="#ece7dc"/>
+    <rect x="25.5" y="8.2" width="13" height="2.4" rx="1.2" fill="#ece7dc"/>
+    <rect x="19" y="25" width="26" height="25" rx="7.5" fill="#ece7dc"/>
+    <rect x="22.8" y="29.2" width="18.4" height="10" rx="2.8" fill="#24262a"/>
+    <rect x="22.8" y="41.2" width="18.4" height="2.4" rx="1.2" fill="#c29a5b"/>
+    <circle cx="25.2" cy="46.8" r="1.9" fill="#24262a"/>
+    <circle cx="38.8" cy="46.8" r="1.9" fill="#24262a"/>
+    <rect x="22.6" y="49.5" width="4.4" height="4" rx="1.5" fill="#ece7dc"/>
+    <rect x="37" y="49.5" width="4.4" height="4" rx="1.5" fill="#ece7dc"/>
+    <rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#c29a5b"/>
+  </symbol>
+
+  <!-- Clay: muted Red Line terracotta, cream tram, sand pantograph -->
+  <symbol id="icon-clay" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#a86254"/>
+    <rect x="8" y="6.5" width="48" height="2.4" rx="1.2" fill="#e4d5b7"/>
+    <path fill-rule="evenodd" d="M32 8.8 40 17 32 25.2 24 17ZM32 12.6 36.2 17 32 21.4 27.8 17Z" fill="#f5efe4"/>
+    <rect x="25.5" y="8.2" width="13" height="2.4" rx="1.2" fill="#f5efe4"/>
+    <rect x="19" y="25" width="26" height="25" rx="7.5" fill="#f5efe4"/>
+    <rect x="22.8" y="29.2" width="18.4" height="10" rx="2.8" fill="#a86254"/>
+    <rect x="22.8" y="41.2" width="18.4" height="2.4" rx="1.2" fill="#e4d5b7"/>
+    <circle cx="25.2" cy="46.8" r="1.9" fill="#a86254"/>
+    <circle cx="38.8" cy="46.8" r="1.9" fill="#a86254"/>
+    <rect x="22.6" y="49.5" width="4.4" height="4" rx="1.5" fill="#f5efe4"/>
+    <rect x="37" y="49.5" width="4.4" height="4" rx="1.5" fill="#f5efe4"/>
+    <rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#e4d5b7"/>
+  </symbol>
+
+  <!-- Moss: muted Green Line moss, cream tram, straw accent -->
+  <symbol id="icon-moss" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#5c725f"/>
+    <rect x="8" y="6.5" width="48" height="2.4" rx="1.2" fill="#d8c9a3"/>
+    <path fill-rule="evenodd" d="M32 8.8 40 17 32 25.2 24 17ZM32 12.6 36.2 17 32 21.4 27.8 17Z" fill="#f4efe3"/>
+    <rect x="25.5" y="8.2" width="13" height="2.4" rx="1.2" fill="#f4efe3"/>
+    <rect x="19" y="25" width="26" height="25" rx="7.5" fill="#f4efe3"/>
+    <rect x="22.8" y="29.2" width="18.4" height="10" rx="2.8" fill="#5c725f"/>
+    <rect x="22.8" y="41.2" width="18.4" height="2.4" rx="1.2" fill="#d8c9a3"/>
+    <circle cx="25.2" cy="46.8" r="1.9" fill="#5c725f"/>
+    <circle cx="38.8" cy="46.8" r="1.9" fill="#5c725f"/>
+    <rect x="22.6" y="49.5" width="4.4" height="4" rx="1.5" fill="#f4efe3"/>
+    <rect x="37" y="49.5" width="4.4" height="4" rx="1.5" fill="#f4efe3"/>
+    <rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#d8c9a3"/>
+  </symbol>
+
+  <!-- Ink: warm paper and ink, A-frame pantograph, muted rust rail -->
+  <symbol id="icon-ink" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#f4f1e9"/>
+    <rect x="8" y="6.5" width="48" height="2.4" rx="1.2" fill="#262a2c"/>
+    <path fill-rule="evenodd" d="M32 8.6 41.5 25 22.5 25ZM32 14.2 36.4 21.3 27.6 21.3Z" fill="#262a2c"/>
+    <rect x="25" y="8.2" width="14" height="2.4" rx="1.2" fill="#262a2c"/>
+    <rect x="19" y="25" width="26" height="25" rx="7.5" fill="#262a2c"/>
+    <rect x="22.8" y="29.2" width="18.4" height="10" rx="2.8" fill="#f4f1e9"/>
+    <rect x="22.8" y="41.2" width="18.4" height="2.4" rx="1.2" fill="#8c4f3c"/>
+    <circle cx="25.2" cy="46.8" r="1.9" fill="#f4f1e9"/>
+    <circle cx="38.8" cy="46.8" r="1.9" fill="#f4f1e9"/>
+    <rect x="22.6" y="49.5" width="4.4" height="4" rx="1.5" fill="#262a2c"/>
+    <rect x="37" y="49.5" width="4.4" height="4" rx="1.5" fill="#262a2c"/>
+    <rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#8c4f3c"/>
+  </symbol>
+
+  <!-- Profile Linen: side-on tram, diamond pantograph, warm linen -->
+  <symbol id="icon-profile-linen" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#e9e1d0"/>
+    <rect x="7" y="6.5" width="50" height="2.4" rx="1.2" fill="#6c665b"/>
+    <path fill-rule="evenodd" d="M32 8.8 40 17 32 25.2 24 17ZM32 12.6 36.2 17 32 21.4 27.8 17Z" fill="#2d3437"/>
+    <rect x="25.5" y="8.2" width="13" height="2.4" rx="1.2" fill="#2d3437"/>
+    <rect x="9.5" y="23.5" width="45" height="24" rx="7.5" fill="#2d3437"/>
+    <rect x="13.5" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#e9e1d0"/>
+    <rect x="26.7" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#e9e1d0"/>
+    <rect x="39.9" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#e9e1d0"/>
+    <rect x="13.5" y="40" width="37.5" height="2.4" rx="1.2" fill="#7d9485"/>
+    <circle cx="19.5" cy="47.6" r="3.4" fill="#2d3437"/>
+    <circle cx="44.5" cy="47.6" r="3.4" fill="#2d3437"/>
+    <circle cx="19.5" cy="47.6" r="1.2" fill="#e9e1d0"/>
+    <circle cx="44.5" cy="47.6" r="1.2" fill="#e9e1d0"/>
+    <rect x="8" y="53.5" width="48" height="3" rx="1.5" fill="#7d9485"/>
+  </symbol>
+
+  <!-- Profile Slate: side-on tram, diamond pantograph, muted slate -->
+  <symbol id="icon-profile-slate" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#2c3742"/>
+    <rect x="7" y="6.5" width="50" height="2.4" rx="1.2" fill="#9fb0b3"/>
+    <path fill-rule="evenodd" d="M32 8.8 40 17 32 25.2 24 17ZM32 12.6 36.2 17 32 21.4 27.8 17Z" fill="#f1ede3"/>
+    <rect x="25.5" y="8.2" width="13" height="2.4" rx="1.2" fill="#f1ede3"/>
+    <rect x="9.5" y="23.5" width="45" height="24" rx="7.5" fill="#f1ede3"/>
+    <rect x="13.5" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#2c3742"/>
+    <rect x="26.7" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#2c3742"/>
+    <rect x="39.9" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#2c3742"/>
+    <rect x="13.5" y="40" width="37.5" height="2.4" rx="1.2" fill="#8fa7a0"/>
+    <circle cx="19.5" cy="47.6" r="3.4" fill="#f1ede3"/>
+    <circle cx="44.5" cy="47.6" r="3.4" fill="#f1ede3"/>
+    <circle cx="19.5" cy="47.6" r="1.2" fill="#2c3742"/>
+    <circle cx="44.5" cy="47.6" r="1.2" fill="#2c3742"/>
+    <rect x="8" y="53.5" width="48" height="3" rx="1.5" fill="#8fa7a0"/>
+  </symbol>
+
+  <!-- Profile Clay: side-on tram, A-frame pantograph, muted terracotta -->
+  <symbol id="icon-profile-clay" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#a86254"/>
+    <rect x="7" y="6.5" width="50" height="2.4" rx="1.2" fill="#e4d5b7"/>
+    <path fill-rule="evenodd" d="M32 8.6 40.5 23.5 23.5 23.5ZM32 13.8 36.2 20.4 27.8 20.4Z" fill="#f5efe4"/>
+    <rect x="25" y="8.2" width="14" height="2.4" rx="1.2" fill="#f5efe4"/>
+    <rect x="9.5" y="23.5" width="45" height="24" rx="7.5" fill="#f5efe4"/>
+    <rect x="13.5" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#a86254"/>
+    <rect x="26.7" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#a86254"/>
+    <rect x="39.9" y="27.8" width="10.5" height="8.4" rx="2.4" fill="#a86254"/>
+    <rect x="13.5" y="40" width="37.5" height="2.4" rx="1.2" fill="#e4d5b7"/>
+    <circle cx="19.5" cy="47.6" r="3.4" fill="#f5efe4"/>
+    <circle cx="44.5" cy="47.6" r="3.4" fill="#f5efe4"/>
+    <circle cx="19.5" cy="47.6" r="1.2" fill="#a86254"/>
+    <circle cx="44.5" cy="47.6" r="1.2" fill="#a86254"/>
+    <rect x="8" y="53.5" width="48" height="3" rx="1.5" fill="#e4d5b7"/>
+  </symbol>
+</svg>
+
+<input type="checkbox" id="guides" class="sr-only">
+
+<main>
+  <header>
+    <p class="eyebrow">Icon study</p>
+    <h1>Alternative Luas icons</h1>
+    <p class="lede">The current mark alongside ten directions: one muted recolour without the pantograph, six front-on pantograph studies, and three with the tram in profile under its roof arms. All are flat 64&nbsp;×&nbsp;64 SVGs drawn inside the maskable safe zone.</p>
+    <div class="toolbar">
+      <a class="jump" href="#current">Current</a>
+      <a class="jump" href="#muted">Muted</a>
+      <a class="jump" href="#pantograph">Pantograph studies</a>
+      <a class="jump" href="#profiles">In profile</a>
+      <label class="guide-toggle" for="guides">Show maskable safe zone</label>
+    </div>
+  </header>
+
+  <div class="glance" aria-label="All icons at a glance">
+    <h2>At a glance</h2>
+    <div class="dock">
+      <span class="dock-icon" title="Current"><svg viewBox="0 0 64 64"><use href="#icon-current"/></svg></span>
+      <span class="dock-icon" title="Sand"><svg viewBox="0 0 64 64"><use href="#icon-sand"/></svg></span>
+      <span class="dock-icon" title="Linen"><svg viewBox="0 0 64 64"><use href="#icon-linen"/></svg></span>
+      <span class="dock-icon" title="Slate"><svg viewBox="0 0 64 64"><use href="#icon-slate"/></svg></span>
+      <span class="dock-icon" title="Graphite"><svg viewBox="0 0 64 64"><use href="#icon-graphite"/></svg></span>
+      <span class="dock-icon" title="Clay"><svg viewBox="0 0 64 64"><use href="#icon-clay"/></svg></span>
+      <span class="dock-icon" title="Moss"><svg viewBox="0 0 64 64"><use href="#icon-moss"/></svg></span>
+      <span class="dock-icon" title="Ink"><svg viewBox="0 0 64 64"><use href="#icon-ink"/></svg></span>
+      <span class="dock-icon" title="Profile Linen"><svg viewBox="0 0 64 64"><use href="#icon-profile-linen"/></svg></span>
+      <span class="dock-icon" title="Profile Slate"><svg viewBox="0 0 64 64"><use href="#icon-profile-slate"/></svg></span>
+      <span class="dock-icon" title="Profile Clay"><svg viewBox="0 0 64 64"><use href="#icon-profile-clay"/></svg></span>
+    </div>
+  </div>
+
+  <section id="current">
+    <div class="section-head">
+      <h2>Current</h2>
+      <p class="section-note">Shipped icon, for comparison</p>
+    </div>
+    <div class="grid single">
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Current Luas icon"><use href="#icon-current"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-current"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-current"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-current"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-current"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Current</h3><span class="tag current">Baseline</span></div>
+          <p>Deep purple ground, cream tram, lime strip and rail. No pantograph.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#4b1f7a"></i>#4b1f7a</span>
+            <span class="swatch"><i style="background:#fffaf2"></i>#fffaf2</span>
+            <span class="swatch"><i style="background:#c8f169"></i>#c8f169</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="muted">
+    <div class="section-head">
+      <h2>Muted, no pantograph</h2>
+      <p class="section-note">Same silhouette, quieter palette</p>
+    </div>
+    <div class="grid single">
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Sand Luas icon"><use href="#icon-sand"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-sand"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-sand"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-sand"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-sand"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Sand</h3><span class="tag">Muted</span><span class="tag in-use">In use</span></div>
+          <p>Warm sand ground with a slate-charcoal tram and soft sage details. No purple, same recognisable silhouette.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#e9e3d6"></i>#e9e3d6</span>
+            <span class="swatch"><i style="background:#2f3639"></i>#2f3639</span>
+            <span class="swatch"><i style="background:#7d9485"></i>#7d9485</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="pantograph">
+    <div class="section-head">
+      <h2>Pantograph studies</h2>
+      <p class="section-note">Roof arms touching the overhead wire</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Linen pantograph icon"><use href="#icon-linen"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-linen"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-linen"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-linen"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-linen"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Linen</h3><span class="tag">Pantograph</span></div>
+          <p>Warm linen ground, charcoal tram and diamond pantograph, muted sage strip and rail. Light and quiet.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#e9e1d0"></i>#e9e1d0</span>
+            <span class="swatch"><i style="background:#2d3437"></i>#2d3437</span>
+            <span class="swatch"><i style="background:#7d9485"></i>#7d9485</span>
+            <span class="swatch"><i style="background:#6c665b"></i>#6c665b</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Slate pantograph icon"><use href="#icon-slate"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-slate"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-slate"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-slate"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-slate"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Slate</h3><span class="tag">Pantograph</span></div>
+          <p>Muted slate-blue ground, chalk tram and pantograph with a mist-sage accent. Calm, slightly wintry, dark-mode friendly.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#2c3742"></i>#2c3742</span>
+            <span class="swatch"><i style="background:#f1ede3"></i>#f1ede3</span>
+            <span class="swatch"><i style="background:#8fa7a0"></i>#8fa7a0</span>
+            <span class="swatch"><i style="background:#9fb0b3"></i>#9fb0b3</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Graphite pantograph icon"><use href="#icon-graphite"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-graphite"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-graphite"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-graphite"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-graphite"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Graphite</h3><span class="tag">Pantograph</span></div>
+          <p>Warm charcoal ground, bone tram and pantograph, a restrained brass strip and rail. Grounded and monochrome-adjacent.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#24262a"></i>#24262a</span>
+            <span class="swatch"><i style="background:#ece7dc"></i>#ece7dc</span>
+            <span class="swatch"><i style="background:#c29a5b"></i>#c29a5b</span>
+            <span class="swatch"><i style="background:#8f8a80"></i>#8f8a80</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Clay pantograph icon"><use href="#icon-clay"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-clay"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-clay"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-clay"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-clay"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Clay</h3><span class="tag">Pantograph</span><span class="tag">Red Line</span></div>
+          <p>Muted terracotta ground with a cream tram and sand accents — a softer nod to the Red Line colour.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#a86254"></i>#a86254</span>
+            <span class="swatch"><i style="background:#f5efe4"></i>#f5efe4</span>
+            <span class="swatch"><i style="background:#e4d5b7"></i>#e4d5b7</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Moss pantograph icon"><use href="#icon-moss"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-moss"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-moss"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-moss"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-moss"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Moss</h3><span class="tag">Pantograph</span><span class="tag">Green Line</span></div>
+          <p>Muted moss ground with a cream tram and straw accents — a soft nod to the Green Line colour.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#5c725f"></i>#5c725f</span>
+            <span class="swatch"><i style="background:#f4efe3"></i>#f4efe3</span>
+            <span class="swatch"><i style="background:#d8c9a3"></i>#d8c9a3</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Ink pantograph icon"><use href="#icon-ink"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-ink"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-ink"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-ink"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-ink"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Ink</h3><span class="tag">Pantograph</span><span class="tag">A-frame</span></div>
+          <p>Warm paper and dark ink, with an A-frame pantograph and a muted rust strip and rail. Minimal and print-like.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#f4f1e9"></i>#f4f1e9</span>
+            <span class="swatch"><i style="background:#262a2c"></i>#262a2c</span>
+            <span class="swatch"><i style="background:#8c4f3c"></i>#8c4f3c</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="profiles">
+    <div class="section-head">
+      <h2>Pantograph studies — in profile</h2>
+      <p class="section-note">Side-on tram, roof arms and overhead wire</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Profile Linen pantograph icon"><use href="#icon-profile-linen"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-profile-linen"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-profile-linen"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-profile-linen"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-profile-linen"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Profile Linen</h3><span class="tag">Pantograph</span><span class="tag">Profile</span></div>
+          <p>Side-on tram with windows, wheels and a diamond pantograph on a warm linen ground. Charcoal body, sage rail.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#e9e1d0"></i>#e9e1d0</span>
+            <span class="swatch"><i style="background:#2d3437"></i>#2d3437</span>
+            <span class="swatch"><i style="background:#7d9485"></i>#7d9485</span>
+            <span class="swatch"><i style="background:#6c665b"></i>#6c665b</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Profile Slate pantograph icon"><use href="#icon-profile-slate"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-profile-slate"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-profile-slate"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-profile-slate"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-profile-slate"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Profile Slate</h3><span class="tag">Pantograph</span><span class="tag">Profile</span></div>
+          <p>Side-on tram on a muted slate-blue ground with chalk body, diamond arms and mist-sage rail. Dark and calm.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#2c3742"></i>#2c3742</span>
+            <span class="swatch"><i style="background:#f1ede3"></i>#f1ede3</span>
+            <span class="swatch"><i style="background:#8fa7a0"></i>#8fa7a0</span>
+            <span class="swatch"><i style="background:#9fb0b3"></i>#9fb0b3</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Profile Clay pantograph icon"><use href="#icon-profile-clay"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-profile-clay"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-profile-clay"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-profile-clay"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-profile-clay"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Profile Clay</h3><span class="tag">Pantograph</span><span class="tag">Profile</span><span class="tag">A-frame</span></div>
+          <p>Side-on tram on muted terracotta with a cream body, A-frame pantograph and sand rail. A warmer Red Line nod.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#a86254"></i>#a86254</span>
+            <span class="swatch"><i style="background:#f5efe4"></i>#f5efe4</span>
+            <span class="swatch"><i style="background:#e4d5b7"></i>#e4d5b7</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <p>Sand is the active app icon (<code>icons/icon.svg</code>, <code>icons/icon-maskable.svg</code> and the generated PNGs). Every variant is kept as a standalone full-bleed SVG in <code>icons/alternatives/</code>. All artwork stays inside the central 80% maskable circle.</p>
+    <p>Written with AI assistance: Claude Code (DeepSeek Flash / deepseek-flash, effort: high).</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!-- Luas icon study variant: ink (full-bleed 64×64). Kept alongside the
+     active app icon; previewed in icons.html. Flat fills only.
+     Written with AI assistance:
+     Assisted-by: Claude Code (DeepSeek Flash / deepseek-flash, effort: high) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#f4f1e9"/>
+  <rect x="8" y="6.5" width="48" height="2.4" rx="1.2" fill="#262a2c"/>
+  <path fill-rule="evenodd" d="M32 8.6 41.5 25 22.5 25ZM32 14.2 36.4 21.3 27.6 21.3Z" fill="#262a2c"/>
+  <rect x="25" y="8.2" width="14" height="2.4" rx="1.2" fill="#262a2c"/>
+  <rect x="19" y="25" width="26" height="25" rx="7.5" fill="#262a2c"/>
+  <rect x="22.8" y="29.2" width="18.4" height="10" rx="2.8" fill="#f4f1e9"/>
+  <rect x="22.8" y="41.2" width="18.4" height="2.4" rx="1.2" fill="#8c4f3c"/>
+  <circle cx="25.2" cy="46.8" r="1.9" fill="#f4f1e9"/>
+  <circle cx="38.8" cy="46.8" r="1.9" fill="#f4f1e9"/>
+  <rect x="22.6" y="49.5" width="4.4" height="4" rx="1.5" fill="#262a2c"/>
+  <rect x="37" y="49.5" width="4.4" height="4" rx="1.5" fill="#262a2c"/>
+  <rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#8c4f3c"/>
+</svg>

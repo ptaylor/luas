@@ -4,11 +4,11 @@ Luas next tram — licensing and attribution notice
 Copyright (c) 2026 ptaylor
 
 1. Code and original documentation
-   index.html, js/luas.js, js/app.js, sw.js, manifest.webmanifest,
-   test/*.js, test/fixtures/*.xml (snapshot structure), tools/make-icons.sh,
-   tools/refresh-stops.sh, worker/luas-forecast.js, worker/wrangler.toml,
-   publish.sh, package.json, README.md and AGENTS.md are licensed under the
-   MIT License; see LICENSE.
+   index.html, icons.html, icons/alternatives/*.svg, js/luas.js, js/app.js,
+   sw.js, manifest.webmanifest, test/*.js, test/fixtures/*.xml (snapshot
+   structure), tools/make-icons.sh, tools/refresh-stops.sh,
+   worker/luas-forecast.js, worker/wrangler.toml, publish.sh, package.json,
+   README.md and AGENTS.md are licensed under the MIT License; see LICENSE.
 
 2. Luas stop data and live forecasts (Transport Infrastructure Ireland)
    js/stops.js is a machine-generated transformation of the stop list published

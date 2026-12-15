@@ -218,7 +218,9 @@ Agency); the older `/xml/getstopinform.xml` path is gone and returns 404.
 | `js/app.js` | DOM rendering, searchable destination combobox (touch/keyboard, mobile-friendly), destination-first flow, geolocation and nearest-stop selection with manual override, URL state, live fetch and 30-second refresh, ticking countdown, service-worker registration, install prompt, offline/online handling. |
 | `manifest.webmanifest` | Name, icons, colours, `display: standalone`, relative `start_url`/`scope`. |
 | `sw.js` | Service worker: cache-first app shell keyed by `VERSION`; same-origin GETs only; never caches live forecasts. |
-| `icons/` | `icon.svg` + `icon-maskable.svg` sources and generated PNGs (180, 192, 512, 512 maskable). |
+| `icons/` | Active **Sand** icon sources (`icon.svg` + `icon-maskable.svg`) and generated PNGs (180, 192, 512, 512 maskable). |
+| `icons/alternatives/` | All eleven icon study variants saved as standalone full-bleed SVG files (`current`, `sand`, `linen`, `slate`, `graphite`, `clay`, `moss`, `ink`, `profile-linen`, `profile-slate`, `profile-clay`). |
+| `icons.html` | Self-contained icon study page (open `/icons.html` locally): original purple icon, Sand (marked in use), six front-on pantograph designs and three profile pantograph designs shown at app, maskable, circular and small sizes with a safe-zone guide. Not published. |
 | `tools/make-icons.sh` | Rasterises the SVGs with ImageMagick and checks transparency/opacity. |
 | `tools/refresh-stops.sh` | Fetches the TII stop list and regenerates `js/stops.js` (curl + Python 3 stdlib). |
 | `worker/luas-forecast.js` | Cloudflare Worker relay: fetches the TII forecast XML server-side and adds CORS headers for the allowed origins. Deployed at `luas-forcast.pftylr.workers.dev`. |
@@ -265,7 +267,7 @@ Agency); the older `/xml/getstopinform.xml` path is gone and returns 404.
 npm test        # node --test, no dependencies
 ```
 
-The 33 tests cover:
+The 35 tests cover:
 
 - the vendored stop list (counts, unique codes, both lines, lookup) and
   destination search (case/accent/punctuation-insensitive names, codes,
@@ -287,7 +289,9 @@ The 33 tests cover:
   and upstream failures;
 - PWA invariants: manifest fields, PNG dimensions, CSP, no inline script,
   relative asset references, service-worker shell URLs and version agreement,
-  no forecast caching, pure engine modules, publish whitelist and tooling.
+  no forecast caching, pure engine modules, publish whitelist, tooling, the
+  active Sand icon, saved study alternatives, and the self-contained icon
+  study page staying out of the published site.
 
 ## Limitations and next steps
 

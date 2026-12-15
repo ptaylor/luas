@@ -140,7 +140,7 @@ test("publish.sh is valid, executable and whitelists only site files", () => {
   for (const entry of ["index.html", "manifest.webmanifest", "sw.js", "js", "icons"]) {
     assert.match(whitelist, new RegExp(`(^|\\s)${entry.replace(".", "\\.")}(\\s|$)`), `SITE_FILES must include ${entry}`);
   }
-  for (const privateEntry of ["test", "tools", "worker", "node_modules", "README.md", "publish.sh"]) {
+  for (const privateEntry of ["test", "tools", "worker", "icons.html", "node_modules", "README.md", "publish.sh"]) {
     assert.ok(!new RegExp(`(^|\\s)${privateEntry.replace(".", "\\.")}(\\s|$)`).test(whitelist),
       `SITE_FILES must not publish ${privateEntry}`);
   }
@@ -178,6 +178,47 @@ test("Cloudflare Worker relay source is complete and restricted to known origins
   const config = read("worker/wrangler.toml");
   assert.ok(config.includes('name = "luas-forcast"'));
   assert.ok(config.includes('main = "luas-forecast.js"'));
+});
+
+test("active Sand icon is in place and all study alternatives are saved as SVGs", () => {
+  const icon = read("icons/icon.svg");
+  const maskable = read("icons/icon-maskable.svg");
+  assert.match(icon, /<rect width="64" height="64" rx="14" fill="#e9e3d6"\/>/);
+  assert.match(maskable, /<rect width="64" height="64" fill="#e9e3d6"\/>/);
+  for (const svg of [icon, maskable]) {
+    assert.ok(svg.includes('fill="#2f3639"'), "Sand tram body colour");
+    assert.ok(svg.includes('fill="#7d9485"'), "Sand sage accent");
+    assert.ok(!svg.includes("#4b1f7a"), "old purple background must be gone");
+  }
+  for (const id of [
+    "current", "sand", "linen", "slate", "graphite", "clay", "moss", "ink",
+    "profile-linen", "profile-slate", "profile-clay",
+  ]) {
+    const rel = `icons/alternatives/${id}.svg`;
+    assert.ok(exists(rel), `missing saved sample ${rel}`);
+    const svg = read(rel);
+    assert.match(svg, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 64 64">/);
+    assert.ok(svg.includes("Assisted-by:"), `${rel} should record its tooling`);
+    assert.ok(!/<script|gradient|<filter/i.test(svg), `${rel} must stay flat and safe`);
+  }
+  assert.ok(read("icons.html").includes('<span class="tag in-use">In use</span>'));
+});
+
+test("icon alternatives study page is self-contained and stays out of the published site", () => {
+  assert.ok(exists("icons.html"), "icons.html study page should exist");
+  const html = read("icons.html");
+  assert.match(html, /^<!doctype html>/);
+  assert.ok(!/<script\b/i.test(html), "study page should need no script");
+  assert.ok(!/\bsrc="https?:/i.test(html), "study page should bundle no external assets");
+  for (const id of [
+    "current", "sand", "linen", "slate", "graphite", "clay", "moss", "ink",
+    "profile-linen", "profile-slate", "profile-clay",
+  ]) {
+    assert.ok(html.includes(`<symbol id="icon-${id}"`), `missing icon-${id} symbol`);
+  }
+  assert.ok(html.includes("Show maskable safe zone"));
+  assert.ok(html.includes("Assisted-by") || html.includes("AI assistance"));
+  assert.ok(!read("publish.sh").includes("icons.html"), "study page must not be published");
 });
 
 test("the static site has no Python or server-side dependency", () => {
