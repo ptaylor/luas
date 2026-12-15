@@ -119,6 +119,7 @@ test("engine stays pure and app module wires the feed and PWA hooks", () => {
   assert.ok(app.includes("appinstalled"));
   assert.ok(app.includes("forecastUrl("));
   assert.ok(app.includes("tramsToward("));
+  assert.ok(app.includes("earlierOption("));
   assert.ok(app.includes("nearestOrigins("));
   assert.ok(app.includes("navigator.geolocation.getCurrentPosition"));
   assert.ok(!app.includes("/api/"));

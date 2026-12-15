@@ -446,6 +446,47 @@ button { cursor: pointer; }
 }
 .refresh-btn { min-height: 40px; padding: 8px 14px; font-size: .84rem; }
 
+/* ------------------------------------------------------------------ earlier short turn */
+.earlier-card { padding: 18px 22px 16px; }
+.earlier-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+}
+.earlier-badge {
+  display: inline-flex; align-items: center;
+  padding: 5px 11px; border-radius: 999px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--amber-tint); color: var(--amber);
+}
+.earlier-short { font-size: .78rem; font-weight: 700; color: var(--ink-soft); }
+.earlier-body {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.earlier-copy { min-width: 0; }
+.earlier-kicker {
+  margin: 0;
+  font-size: .74rem; font-weight: 700; color: var(--ink-faint);
+}
+.earlier-dest {
+  margin: 2px 0 0;
+  font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1;
+}
+.earlier-times { display: flex; gap: 18px; flex-wrap: wrap; }
+.earlier-time {
+  display: flex; flex-direction: column; align-items: flex-end;
+  line-height: 1.15;
+}
+.earlier-time-value {
+  font-size: 1.2rem; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.earlier-time small {
+  font-size: .72rem; color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.earlier-note { margin: 10px 0 0; font-size: .8rem; color: var(--ink-soft); }
+
 /* ------------------------------------------------------------------ later */
 .later-card { padding: 18px 22px 8px; }
 .later-card h3 {

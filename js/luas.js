@@ -331,6 +331,97 @@ export function tramsToward(forecast, fromCode, toCode) {
 }
 
 /**
+ * Direction-matching trams that stop short of `toCode`: short turns (e.g. a
+ * Sandyford tram when you want Central Park) and trams that fork onto the
+ * other Red branch. Each entry includes `reach` — the stop nearest the
+ * destination that the tram does serve — and `stopsShort`, the number of
+ * stops between `reach` and the destination. Sorted soonest first.
+ */
+export function shortTurnsToward(forecast, fromCode, toCode) {
+  const journey = journeyDirection(fromCode, toCode);
+  if (!journey) return [];
+  const from = getStop(fromCode);
+  const destination = getStop(toCode);
+  const outbound = journey.direction === "Outbound";
+  const destPaths = sharedPaths(from.code, destination.code);
+  const partials = [];
+
+  for (const direction of forecast.directions) {
+    if (direction.name.toLowerCase() !== journey.direction.toLowerCase()) continue;
+    for (const tram of direction.trams) {
+      if (tramServesStop(from, destination, tram, journey.direction)) continue;
+      const tramStop = getStopByName(tram.destination);
+      if (!tramStop) continue;
+
+      let best = null;
+      for (const path of sharedPaths(from.code, tramStop.code)) {
+        const fromIndex = path.index.get(from.code);
+        const tramIndex = path.index.get(tramStop.code);
+        if (outbound ? tramIndex <= fromIndex : tramIndex >= fromIndex) continue;
+
+        const step = outbound ? 1 : -1;
+        const served = [];
+        for (let i = fromIndex; ; i += step) {
+          served.push(path.codes[i]);
+          if (i === tramIndex) break;
+        }
+
+        for (const destPath of destPaths) {
+          const originIdx = destPath.index.get(from.code);
+          const destIdx = destPath.index.get(destination.code);
+          for (const code of served) {
+            const idx = destPath.index.get(code);
+            if (idx === undefined) continue;
+            if (outbound) {
+              if (idx <= originIdx || idx >= destIdx) continue;
+              if (!best || idx > best.idx) best = { idx, code, destIdx };
+            } else {
+              if (idx >= originIdx || idx <= destIdx) continue;
+              if (!best || idx < best.idx) best = { idx, code, destIdx };
+            }
+          }
+        }
+        if (best && best.code !== from.code) break;
+      }
+      if (!best || best.code === from.code) continue;
+      const stopsShort = Math.abs(best.destIdx - best.idx);
+      if (stopsShort <= 0) continue;
+      partials.push({
+        ...tram,
+        direction: direction.name,
+        toward: destination.name,
+        reach: getStop(best.code),
+        stopsShort,
+      });
+    }
+  }
+  return partials.sort((a, b) => etaKey(a) - etaKey(b));
+}
+
+/**
+ * The most useful earlier short-turn option, if any: among trams that stop
+ * short of the destination and arrive before the next full tram, pick the
+ * stop closest to the destination (fewest stops short) and return every
+ * earlier tram that reaches it.
+ * Returns { stop, stopsShort, trams } or null.
+ */
+export function earlierOption(forecast, fromCode, toCode) {
+  const full = tramsToward(forecast, fromCode, toCode);
+  const partials = shortTurnsToward(forecast, fromCode, toCode);
+  if (!partials.length) return null;
+  const cutoff = full.length ? etaKey(full[0]) : Infinity;
+  const earlier = partials.filter((p) => etaKey(p) < cutoff);
+  if (!earlier.length) return null;
+  const stopsShort = Math.min(...earlier.map((p) => p.stopsShort));
+  const closest = earlier.find((p) => p.stopsShort === stopsShort);
+  return {
+    stop: closest.reach,
+    stopsShort,
+    trams: earlier.filter((p) => p.reach.code === closest.reach.code),
+  };
+}
+
+/**
  * Countdown for one tram after `elapsedMs` since the feed response arrived.
  * `due` is true when the feed said DUE or the quoted minutes have run out.
  */

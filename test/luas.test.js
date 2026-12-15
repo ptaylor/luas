@@ -15,6 +15,8 @@ import {
   destinations,
   tramsTo,
   tramsToward,
+  shortTurnsToward,
+  earlierOption,
   journeyDirection,
   originsFor,
   nearestOrigins,
@@ -263,6 +265,100 @@ test("tramsToward handles branch short turns and unreachable pairs", () => {
       "</stopInfo>",
   );
   assert.deepEqual(tramsToward(wrongDir, "BRI", "RAN"), []);
+});
+
+test("short turns and branch forks: earlierOption finds the closest stop served earlier", () => {
+  const balally = parseForecastXml(
+    '<stopInfo created="2026-01-01T00:00:00" stop="Balally" stopAbv="BAL">' +
+      '<message>Green Line services operating normally</message>' +
+      '<direction name="Inbound"><tram dueMins="6" destination="Broombridge" /></direction>' +
+      '<direction name="Outbound">' +
+      '<tram dueMins="2" destination="Sandyford" />' +
+      '<tram dueMins="4" destination="Sandyford" />' +
+      '<tram dueMins="7" destination="Brides Glen" />' +
+      '<tram dueMins="12" destination="Sandyford" />' +
+      '<tram dueMins="20" destination="Brides Glen" />' +
+      "</direction></stopInfo>",
+  );
+  // Only Brides Glen trams actually reach Central Park.
+  assert.deepEqual(tramsToward(balally, "BAL", "CPK").map((t) => t.dueMins), [7, 20]);
+  // Sandyford short turns reach one stop before Central Park.
+  const short = shortTurnsToward(balally, "BAL", "CPK");
+  assert.deepEqual(short.map((t) => t.dueMins), [2, 4, 12]);
+  assert.ok(short.every((t) => t.reach.code === "SAN" && t.stopsShort === 1));
+  // Only the short turns earlier than the 7-min Central Park tram are offered.
+  const earlier = earlierOption(balally, "BAL", "CPK");
+  assert.equal(earlier.stop.code, "SAN");
+  assert.equal(earlier.stopsShort, 1);
+  assert.deepEqual(earlier.trams.map((t) => t.dueMins), [2, 4]);
+
+  // When the first Central Park tram is due, no partial tram can be earlier.
+  const dueFull = parseForecastXml(
+    '<stopInfo created="2026-01-01T00:00:00" stop="Balally" stopAbv="BAL">' +
+      '<direction name="Outbound">' +
+      '<tram dueMins="DUE" destination="Brides Glen" />' +
+      '<tram dueMins="2" destination="Sandyford" />' +
+      "</direction></stopInfo>",
+  );
+  assert.equal(earlierOption(dueFull, "BAL", "CPK"), null);
+
+  // If every Sandyford tram is after the next Central Park tram, no option.
+  const laterShort = parseForecastXml(
+    '<stopInfo created="2026-01-01T00:00:00" stop="Balally" stopAbv="BAL">' +
+      '<direction name="Outbound">' +
+      '<tram dueMins="3" destination="Brides Glen" />' +
+      '<tram dueMins="9" destination="Sandyford" />' +
+      "</direction></stopInfo>",
+  );
+  assert.equal(earlierOption(laterShort, "BAL", "CPK"), null);
+
+  // No full tram at all: the closest partial option is still offered.
+  const onlyShort = parseForecastXml(
+    '<stopInfo created="2026-01-01T00:00:00" stop="Balally" stopAbv="BAL">' +
+      '<direction name="Outbound"><tram dueMins="5" destination="Sandyford" /></direction>' +
+      "</stopInfo>",
+  );
+  assert.deepEqual(tramsToward(onlyShort, "BAL", "CPK"), []);
+  const closest = earlierOption(onlyShort, "BAL", "CPK");
+  assert.equal(closest.stop.code, "SAN");
+  assert.deepEqual(closest.trams.map((t) => t.dueMins), [5]);
+});
+
+test("short turns on the Red Line and across the branch fork", () => {
+  // Heuston -> The Point: Connolly short turns are 4 stops short; the 20-min
+  // Connolly is not earlier than the 12-min The Point tram.
+  const heu = parseForecastXml(fixture("forecast-heuston.xml"));
+  const earlier = earlierOption(heu, "HEU", "TPT");
+  assert.equal(earlier.stop.code, "CON");
+  assert.equal(earlier.stopsShort, 4);
+  assert.deepEqual(earlier.trams.map((t) => t.dueMins), [2]);
+
+  // Heuston -> Saggart: a Tallaght tram shares the trunk as far as Belgard,
+  // which is 5 stops short of Saggart on that branch.
+  const fork = parseForecastXml(
+    '<stopInfo created="2026-01-01T00:00:00" stop="Heuston" stopAbv="HEU">' +
+      '<direction name="Outbound">' +
+      '<tram dueMins="1" destination="Tallaght" />' +
+      '<tram dueMins="6" destination="Saggart" />' +
+      '<tram dueMins="14" destination="Tallaght" />' +
+      "</direction></stopInfo>",
+  );
+  assert.deepEqual(tramsToward(fork, "HEU", "SAG").map((t) => t.dueMins), [6]);
+  const branch = earlierOption(fork, "HEU", "SAG");
+  assert.equal(branch.stop.code, "BEL");
+  assert.equal(branch.stopsShort, 5);
+  assert.deepEqual(branch.trams.map((t) => t.dueMins), [1]);
+
+  // Real Heuston fixture: Saggart trams are not earlier than the 3-min
+  // Tallaght, so no branch alternative is offered for Tallaght.
+  assert.equal(earlierOption(heu, "HEU", "TAL"), null);
+  // Real Ranelagh fixture: the 5-min Sandyford is 9 stops short of Brides Glen
+  // and arrives before the 8-min Brides Glen tram.
+  const ran = parseForecastXml(fixture("forecast-ran.xml"));
+  const ranEarlier = earlierOption(ran, "RAN", "BRI");
+  assert.equal(ranEarlier.stop.code, "SAN");
+  assert.equal(ranEarlier.stopsShort, 9);
+  assert.deepEqual(ranEarlier.trams.map((t) => t.dueMins), [5]);
 });
 
 test("countdown ticks down honestly from the moment the forecast arrives", () => {
