@@ -68,6 +68,29 @@ export function getStopByName(name) {
   return STOPS_BY_NAME.get(normalizeName(name)) || null;
 }
 
+/**
+ * Search the stop list for the destination picker. Case-, accent- and
+ * punctuation-insensitive; matches substrings of the station name or its
+ * 3-letter code. Empty query returns every stop in line order, otherwise
+ * name-prefix matches rank first, then name substrings, then code matches.
+ */
+export function searchStops(query) {
+  const q = normalizeName(query);
+  if (!q) return [...STOPS];
+  const results = [];
+  STOPS.forEach((stop, index) => {
+    const name = normalizeName(stop.name);
+    const code = stop.code.toLowerCase();
+    if (!name.includes(q) && !code.includes(q)) return;
+    let rank = 2;
+    if (name.startsWith(q)) rank = 0;
+    else if (name.includes(q)) rank = 1;
+    results.push({ stop, rank, index });
+  });
+  results.sort((a, b) => a.rank - b.rank || a.index - b.index);
+  return results.map((entry) => entry.stop);
+}
+
 function sharedPaths(fromCode, toCode) {
   return PATHS.filter((path) => path.index.has(fromCode) && path.index.has(toCode));
 }

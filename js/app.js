@@ -6,10 +6,11 @@
 // All parsing, topology, selection and countdown maths live in luas.js so they
 // can be tested in Node.
 
-import { LINES, STOPS } from "./stops.js";
+import { LINES } from "./stops.js";
 import {
   getStop,
   lineName,
+  searchStops,
   forecastUrl,
   parseForecastXml,
   tramsToward,
@@ -26,7 +27,9 @@ import {
 const SVG_NS = "http://www.w3.org/2000/svg";
 const COUNTDOWN_HORIZON_SECONDS = 600; // the ring empties over ten minutes
 
-const destinationSelect = document.getElementById("destination-select");
+const destinationCombo = document.getElementById("destination-combo");
+const destinationSearch = document.getElementById("destination-search");
+const destinationList = document.getElementById("destination-list");
 const startSelect = document.getElementById("start-select");
 const fromField = document.getElementById("from-field");
 const locateBtn = document.getElementById("locate-btn");
@@ -54,6 +57,9 @@ const state = {
 let requestSeq = 0;
 let locateSeq = 0;
 let toastTimer = 0;
+let blurTimer = 0;
+let stopMatches = [];
+let activeIndex = -1;
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -156,14 +162,94 @@ function syncUrl() {
 
 /* ------------------------------------------------------------------ selectors */
 
-function populateDestinationSelect() {
-  for (const line of LINES) {
-    const group = el("optgroup", { label: line.name });
-    for (const stop of STOPS.filter((s) => s.line === line.id)) {
-      group.append(el("option", { value: stop.code, text: stop.name }));
-    }
-    destinationSelect.append(group);
+function setActiveOption(index) {
+  const options = [...destinationList.querySelectorAll(".station-option")];
+  if (!options.length) {
+    activeIndex = -1;
+    destinationSearch.removeAttribute("aria-activedescendant");
+    return;
   }
+  activeIndex = Math.max(0, Math.min(index, options.length - 1));
+  options.forEach((option, i) => {
+    const active = i === activeIndex;
+    option.classList.toggle("is-active", active);
+    option.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  const activeOption = options[activeIndex];
+  destinationSearch.setAttribute("aria-activedescendant", activeOption.id);
+  activeOption.scrollIntoView({ block: "nearest" });
+}
+
+function showDestinationList({ query, activeCode = null }) {
+  const stops = searchStops(query);
+  stopMatches = stops;
+  if (!stops.length) {
+    destinationList.replaceChildren(
+      el("li", {
+        class: "station-empty",
+        role: "presentation",
+        text: `No stations match “${query.trim()}”.`,
+      }),
+    );
+    destinationList.hidden = false;
+    destinationSearch.setAttribute("aria-expanded", "true");
+    destinationSearch.removeAttribute("aria-activedescendant");
+    activeIndex = -1;
+    return;
+  }
+  const nodes = stops.map((stop) =>
+    el(
+      "li",
+      {
+        id: `dest-opt-${stop.code}`,
+        role: "option",
+        class: "station-option",
+        "data-code": stop.code,
+        "aria-selected": "false",
+      },
+      el("span", { class: `station-dot ${stop.line}` }),
+      el("span", { class: "station-name", text: stop.name }),
+      el("span", { class: "station-line", text: lineName(stop.line) }),
+    ),
+  );
+  destinationList.replaceChildren(...nodes);
+  destinationList.hidden = false;
+  destinationSearch.setAttribute("aria-expanded", "true");
+  const code = activeCode || (query.trim() ? stops[0].code : null);
+  if (code) {
+    const idx = stops.findIndex((s) => s.code === code);
+    setActiveOption(idx >= 0 ? idx : 0);
+  } else {
+    activeIndex = -1;
+    destinationSearch.removeAttribute("aria-activedescendant");
+  }
+}
+
+function closeDestinationList() {
+  destinationList.hidden = true;
+  destinationList.replaceChildren();
+  destinationSearch.setAttribute("aria-expanded", "false");
+  destinationSearch.removeAttribute("aria-activedescendant");
+  stopMatches = [];
+  activeIndex = -1;
+}
+
+function openForFocus() {
+  clearTimeout(blurTimer);
+  const selected = getStop(state.destinationCode);
+  const matchesSelected = selected && destinationSearch.value.trim() === selected.name;
+  showDestinationList({
+    query: matchesSelected ? "" : destinationSearch.value,
+    activeCode: selected ? selected.code : null,
+  });
+}
+
+function selectDestination(stop) {
+  if (!stop) return;
+  destinationSearch.value = stop.name;
+  closeDestinationList();
+  applyDestination(stop.code);
+  destinationSearch.blur();
 }
 
 function populateStartSelect() {
@@ -288,14 +374,15 @@ function startLocate() {
   );
 }
 
-function onDestinationChange() {
-  const dest = getStop(destinationSelect.value);
+function applyDestination(code) {
+  const dest = getStop(code);
   requestSeq++;
   locateSeq++;
   resetForecast();
   state.destinationCode = dest ? dest.code : null;
 
   if (!dest) {
+    destinationSearch.value = "";
     state.startCode = null;
     state.startManual = false;
     state.startDistance = null;
@@ -870,13 +957,69 @@ function setupLifecycle() {
   }, REFRESH_MS);
 }
 
+function setupDestinationSearch() {
+  destinationSearch.addEventListener("focus", openForFocus);
+  destinationSearch.addEventListener("click", () => {
+    if (destinationList.hidden) openForFocus();
+  });
+  destinationSearch.addEventListener("input", () => {
+    const query = destinationSearch.value;
+    if (!query.trim() && state.destinationCode) applyDestination(null);
+    showDestinationList({ query });
+  });
+  destinationSearch.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (destinationList.hidden) {
+        openForFocus();
+        if (!stopMatches.length) return;
+        setActiveOption(event.key === "ArrowDown" ? 0 : stopMatches.length - 1);
+        return;
+      }
+      if (!stopMatches.length) return;
+      if (event.key === "ArrowDown") setActiveOption(activeIndex < stopMatches.length - 1 ? activeIndex + 1 : activeIndex);
+      else setActiveOption(activeIndex > 0 ? activeIndex - 1 : 0);
+      return;
+    }
+    if (event.key === "Enter") {
+      if (!destinationList.hidden && activeIndex >= 0 && stopMatches[activeIndex]) {
+        event.preventDefault();
+        selectDestination(stopMatches[activeIndex]);
+      }
+      return;
+    }
+    if (event.key === "Escape" && !destinationList.hidden) {
+      event.preventDefault();
+      closeDestinationList();
+      const selected = getStop(state.destinationCode);
+      destinationSearch.value = selected ? selected.name : "";
+    }
+  });
+  destinationSearch.addEventListener("blur", () => {
+    clearTimeout(blurTimer);
+    blurTimer = setTimeout(() => {
+      if (destinationCombo.contains(document.activeElement)) return;
+      closeDestinationList();
+      const selected = getStop(state.destinationCode);
+      destinationSearch.value = selected ? selected.name : "";
+    }, 160);
+  });
+  // Keep focus in the input while clicking an option so the tap selects
+  // before any blur closes the list (especially on touch screens).
+  destinationList.addEventListener("mousedown", (event) => event.preventDefault());
+  destinationList.addEventListener("click", (event) => {
+    const option = event.target.closest(".station-option");
+    if (!option) return;
+    selectDestination(getStop(option.dataset.code));
+  });
+}
+
 function init() {
-  populateDestinationSelect();
   const version = document.querySelector('meta[name="version"]')?.content;
   const versionEl = document.getElementById("app-version");
   if (version && versionEl) versionEl.textContent = version;
 
-  destinationSelect.addEventListener("change", onDestinationChange);
+  setupDestinationSearch();
   startSelect.addEventListener("change", onStartChange);
   locateBtn.addEventListener("click", onLocateClick);
   setupInstallPrompt();
@@ -885,8 +1028,9 @@ function init() {
 
   const initial = readUrl();
   if (initial.destinationCode) {
-    state.destinationCode = initial.destinationCode;
-    destinationSelect.value = initial.destinationCode;
+    const initialStop = getStop(initial.destinationCode);
+    state.destinationCode = initialStop.code;
+    destinationSearch.value = initialStop.name;
     if (initial.startCode) {
       state.startCode = initial.startCode;
       state.startManual = true;
