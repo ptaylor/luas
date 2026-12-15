@@ -61,7 +61,9 @@ test("index.html is a static PWA shell with no inline script", () => {
   assert.ok(!html.includes("/api/"));
   assert.ok(html.includes("Live times from"));
   assert.ok(html.includes("CC BY 4.0"));
-  assert.match(html, /<select id="destination-select">/);
+  assert.match(html, /<input id="destination-search" type="search" role="combobox"/);
+  assert.match(html, /aria-controls="destination-list"/);
+  assert.match(html, /<ul id="destination-list"[^>]*role="listbox"/);
   assert.match(html, /<select id="start-select">/);
   assert.match(html, /id="locate-btn"/);
 });
@@ -120,6 +122,7 @@ test("engine stays pure and app module wires the feed and PWA hooks", () => {
   assert.ok(app.includes("forecastUrl("));
   assert.ok(app.includes("tramsToward("));
   assert.ok(app.includes("earlierOption("));
+  assert.ok(app.includes("searchStops("));
   assert.ok(app.includes("nearestOrigins("));
   assert.ok(app.includes("navigator.geolocation.getCurrentPosition"));
   assert.ok(!app.includes("/api/"));

@@ -23,6 +23,7 @@ import {
   distanceMeters,
   formatDistance,
   getStopByName,
+  searchStops,
   tramCountdown,
   isServiceNormal,
 } from "../js/luas.js";
@@ -204,6 +205,22 @@ test("stop names resolve despite punctuation and accents", () => {
   assert.equal(getStopByName("St. Stephen's Green").code, "STS");
   assert.equal(getStopByName("Busáras").code, "BUS");
   assert.equal(getStopByName("Nowhere"), null);
+});
+
+test("searchStops matches names and codes without case, accent or punctuation", () => {
+  assert.equal(searchStops("").length, 67);
+  assert.deepEqual(searchStops("central").map((s) => s.code), ["CPK"]);
+  assert.deepEqual(searchStops("Ran").map((s) => s.code), ["RAN", "GRA"]);
+  assert.deepEqual(searchStops("ST. STEPHEN'S").map((s) => s.code), ["STS"]);
+  assert.deepEqual(searchStops("busaras").map((s) => s.code), ["BUS"]);
+  assert.deepEqual(searchStops("brides").map((s) => s.code), ["BRI"]);
+  assert.deepEqual(searchStops("heu").map((s) => s.code), ["HEU"]);
+  // Prefix matches rank ahead of mid-name matches.
+  const tallaght = searchStops("tal").map((s) => s.code);
+  assert.equal(tallaght[0], "TAL");
+  assert.ok(tallaght.includes("TAL"));
+  assert.ok(!searchStops("tal").some((s) => s.code === "TPT"));
+  assert.deepEqual(searchStops("zzzz"), []);
 });
 
 test("tramsToward keeps only trams that pass the destination in the right direction", () => {
