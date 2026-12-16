@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://luas-forcast.pftylr.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Luas — next tram</title>
 <meta name="description" content="How long until the next Luas to your destination, from any Dublin tram stop. Fast, clear and installable as an app.">
-<meta name="version" content="v0.5">
+<meta name="version" content="v0.6">
 <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#120e17" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
@@ -412,11 +412,6 @@ button { cursor: pointer; }
 }
 .next-card.line-red { --line-color: #ff8b80; }
 .next-card.line-green { --line-color: #66d9a0; }
-.next-card::before {
-  content: "";
-  position: absolute; inset: 0 0 auto 0; height: 6px;
-  background: var(--yellow);
-}
 .next-head {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   margin-bottom: 16px;

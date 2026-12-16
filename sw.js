@@ -7,7 +7,7 @@
 //
 // A service worker only runs over HTTPS or localhost — see README.md.
 
-const VERSION = "v0.5";
+const VERSION = "v0.6";
 const SHELL_CACHE = `luas-shell-${VERSION}`;
 
 const SHELL_URLS = [
