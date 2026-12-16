@@ -17,22 +17,7 @@ Cloudflare Worker that fixes the feed's missing CORS headers.
 
 Live site: <https://ptaylor.github.io/luas/>
 
-```
-┌─────────────────────────────────────────────────┐
-│  ● Green Line                                   │
-│                                                 │
-│  Next tram from Ranelagh         ╭─────────╮    │
-│  to Broombridge                  │    1    │    │
-│                                  │   min   │    │
-│                                  ╰─────────╯    │
-│                                        ↻        │
-├─────────────────────────────────────────────────┤
-│  NEXT TIMES FROM RANELAGH                       │
-│  Faded rows do not reach Broombridge            │
-│  1 min                        to Broombridge     │
-│  11 min                       to Broombridge     │
-└─────────────────────────────────────────────────┘
-```
+<p align="center"><img src="docs/screenshot.png" alt="Luas next tram showing the next tram from Dundrum to Central Park in 3 minutes, with faded short-turn rows in the next times list" width="360"></p>
 
 **Design:** warm paper/stone background in light mode, deep charcoal in dark,
 and always-dark countdown card with the Luas tram-band **yellow**
@@ -260,6 +245,7 @@ Agency); the older `/xml/getstopinform.xml` path is gone and returns 404.
 | `icons/` | Active **Signature** icon sources: `icon.svg` (transparent background, ink tram, cream windscreen, yellow `#f4d93a` band and rail) and `icon-maskable.svg` (ink ground, cream tram, yellow band) plus generated PNGs (180, 192, 512, 512 maskable). |
 | `icons/alternatives/` | All twelve icon study variants saved as standalone full-bleed SVG files (`signature`, `current`, `sand`, `linen`, `slate`, `graphite`, `clay`, `moss`, `ink`, `profile-linen`, `profile-slate`, `profile-clay`). |
 | `icons.html` | Self-contained icon study page (open `/icons.html` locally): Signature (marked in use), original purple icon, Sand, six front-on pantograph designs and three profile pantograph designs shown at app, maskable, circular and small sizes with a safe-zone guide. Not published. |
+| `docs/screenshot.png` | App screenshot used in this README (1308×1654 PNG, dark theme). Not published to GitHub Pages. |
 | `tools/make-icons.sh` | Rasterises the SVGs with ImageMagick and checks transparency/opacity. |
 | `tools/refresh-stops.sh` | Fetches the TII stop list and regenerates `js/stops.js` (curl + Python 3 stdlib). |
 | `worker/luas-forecast.js` | Cloudflare Worker relay: fetches the TII forecast XML server-side and adds CORS headers for the allowed origins. Deployed at `luas-forcast.pftylr.workers.dev`. |
@@ -406,7 +392,8 @@ The 38 tests cover:
 Scaffolded and written with AI assistance: Claude Code (DeepSeek Flash /
 deepseek-flash, effort: high). Feed behaviour, the live endpoint and the
 Cloudflare Worker relay were checked on 15 December 2026; fixtures are real
-snapshots. Any mistakes that remain are the maintainers' to fix.
+snapshots, and `docs/screenshot.png` is a capture of the AI-built UI for this
+README. Any mistakes that remain are the maintainers' to fix.
 
 ## License
 
