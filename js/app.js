@@ -14,6 +14,7 @@ import {
   forecastUrl,
   parseForecastXml,
   tramsToward,
+  departuresToward,
   earlierOption,
   journeyDirection,
   originsFor,
@@ -572,7 +573,47 @@ function renderNoTrams() {
     ),
   ];
   if (earlier) nodes.push(buildEarlierCard(earlier, dest, false));
+  const departures = departuresToward(state.forecast, state.startCode, state.destinationCode);
+  if (departures.length) nodes.push(buildDepartureList(start, dest, departures));
   resultEl.replaceChildren(...nodes);
+}
+
+function buildDepartureList(start, dest, departures) {
+  const elapsed = Date.now() - state.fetchedAt;
+  const rows = departures.map((dep, i) => {
+    const cd = tramCountdown(dep, elapsed);
+    const shortLabel = `${dep.stopsShort} stop${dep.stopsShort === 1 ? "" : "s"}`;
+    const note = dep.reachesDestination
+      ? `reaches ${dest.name}`
+      : `${shortLabel} short · does not reach ${dest.name}`;
+    return el(
+      "li",
+      { class: `later-row departure-row${dep.reachesDestination ? "" : " is-partial"}` },
+      el(
+        "div",
+        { class: "dep-time" },
+        el("span", { class: "later-time", dataset: { liveDeparture: String(i) }, text: cd.label }),
+        el("span", { class: "dep-clock", dataset: { liveDepartureClock: String(i) }, text: laterNote(dep, cd) }),
+      ),
+      el(
+        "div",
+        { class: "dep-info" },
+        el("span", { class: "dep-dest", text: `to ${dep.destination}` }),
+        el("span", { class: "dep-note", text: note }),
+      ),
+    );
+  });
+  return el(
+    "section",
+    { class: "card later-card", "aria-label": `Next times from ${start.name}` },
+    el(
+      "div",
+      { class: "later-head" },
+      el("h3", { text: `Next times from ${start.name}` }),
+      el("span", { class: "later-legend", text: `Faded rows do not reach ${dest.name}` }),
+    ),
+    el("ul", { class: "later-list" }, rows),
+  );
 }
 
 function buildEarlierCard(earlier, dest, hasMain) {
@@ -732,26 +773,8 @@ function renderJourney(trams) {
   const earlier = earlierOption(state.forecast, state.startCode, state.destinationCode);
   if (earlier) nodes.push(buildEarlierCard(earlier, dest, true));
 
-  const later = trams.slice(1, 4);
-  if (later.length) {
-    const rows = later.map((tram, i) => {
-      const lcd = tramCountdown(tram, elapsed);
-      return el(
-        "li",
-        { class: "later-row" },
-        el("span", { class: "later-time", dataset: { liveLater: String(i + 1) }, text: lcd.label }),
-        el("span", { class: "later-note", dataset: { liveLaterNote: String(i + 1) }, text: laterNote(tram, lcd) }),
-      );
-    });
-    nodes.push(
-      el(
-        "section",
-        { class: "card later-card", "aria-label": "Later trams" },
-        el("h3", { text: "Later to " + dest.name }),
-        el("ul", { class: "later-list" }, rows),
-      ),
-    );
-  }
+  const departures = departuresToward(state.forecast, state.startCode, state.destinationCode);
+  if (departures.length) nodes.push(buildDepartureList(start, dest, departures));
 
   resultEl.replaceChildren(...nodes);
 }
@@ -805,20 +828,20 @@ function updateLive() {
     const timer = resultEl.querySelector('[data-live="countdown"]');
     if (timer) timer.setAttribute("aria-label", countdownAria(cd));
 
-    for (let i = 1; i < Math.min(trams.length, 4); i++) {
-      const tram = trams[i];
-      const lcd = tramCountdown(tram, elapsed);
-      const timeNode = resultEl.querySelector(`[data-live-later="${i}"]`);
-      if (timeNode) timeNode.textContent = lcd.label;
-      const noteNode = resultEl.querySelector(`[data-live-later-note="${i}"]`);
-      if (noteNode) noteNode.textContent = laterNote(tram, lcd);
-    }
-
     const updated = resultEl.querySelector('[data-live="updated"]');
     if (updated && !state.error) {
       updated.textContent = `${updatedLabel(elapsed)} · refreshes every ${REFRESH_MS / 1000}s`;
     }
   }
+
+  const departures = departuresToward(state.forecast, state.startCode, state.destinationCode);
+  departures.forEach((dep, i) => {
+    const dcd = tramCountdown(dep, elapsed);
+    const timeNode = resultEl.querySelector(`[data-live-departure="${i}"]`);
+    if (timeNode) timeNode.textContent = dcd.label;
+    const clockNode = resultEl.querySelector(`[data-live-departure-clock="${i}"]`);
+    if (clockNode) clockNode.textContent = laterNote(dep, dcd);
+  });
 
   const earlier = earlierOption(state.forecast, state.startCode, state.destinationCode);
   if (!earlier) return;

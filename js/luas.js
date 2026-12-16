@@ -422,6 +422,86 @@ export function shortTurnsToward(forecast, fromCode, toCode) {
 }
 
 /**
+ * Every upcoming tram travelling in the right direction from `fromCode`,
+ * including both those that reach `toCode` and short turns / other-branch
+ * trams that stop short. Sorted soonest first. Each entry adds:
+ *   reachesDestination — true when the tram passes through toCode
+ *   reach              — the stop furthest toward the destination it serves
+ *                        (the destination itself when reachesDestination)
+ *   stopsShort         — number of stops from `reach` to the destination
+ *                        (0 when reachesDestination)
+ * Used for the full "next times" list, where unsuitable trams are faded.
+ */
+export function departuresToward(forecast, fromCode, toCode) {
+  const journey = journeyDirection(fromCode, toCode);
+  if (!journey) return [];
+  const from = getStop(fromCode);
+  const destination = getStop(toCode);
+  const outbound = journey.direction === "Outbound";
+  const destPaths = sharedPaths(from.code, destination.code);
+  const departures = [];
+
+  for (const direction of forecast.directions) {
+    if (direction.name.toLowerCase() !== journey.direction.toLowerCase()) continue;
+    for (const tram of direction.trams) {
+      if (tramServesStop(from, destination, tram, journey.direction)) {
+        departures.push({
+          ...tram,
+          direction: direction.name,
+          toward: destination.name,
+          reachesDestination: true,
+          reach: destination,
+          stopsShort: 0,
+        });
+        continue;
+      }
+      const tramStop = getStopByName(tram.destination);
+      if (!tramStop) continue;
+      let best = null;
+      for (const path of sharedPaths(from.code, tramStop.code)) {
+        const fromIndex = path.index.get(from.code);
+        const tramIndex = path.index.get(tramStop.code);
+        if (outbound ? tramIndex <= fromIndex : tramIndex >= fromIndex) continue;
+        const step = outbound ? 1 : -1;
+        const served = [];
+        for (let i = fromIndex; ; i += step) {
+          served.push(path.codes[i]);
+          if (i === tramIndex) break;
+        }
+        for (const destPath of destPaths) {
+          const originIdx = destPath.index.get(from.code);
+          const destIdx = destPath.index.get(destination.code);
+          for (const code of served) {
+            const idx = destPath.index.get(code);
+            if (idx === undefined) continue;
+            if (outbound) {
+              if (idx <= originIdx || idx >= destIdx) continue;
+              if (!best || idx > best.idx) best = { idx, code, destIdx };
+            } else {
+              if (idx >= originIdx || idx <= destIdx) continue;
+              if (!best || idx < best.idx) best = { idx, code, destIdx };
+            }
+          }
+        }
+        if (best && best.code !== from.code) break;
+      }
+      if (!best || best.code === from.code) continue;
+      const stopsShort = Math.abs(best.destIdx - best.idx);
+      if (stopsShort <= 0) continue;
+      departures.push({
+        ...tram,
+        direction: direction.name,
+        toward: destination.name,
+        reachesDestination: false,
+        reach: getStop(best.code),
+        stopsShort,
+      });
+    }
+  }
+  return departures.sort((a, b) => etaKey(a) - etaKey(b));
+}
+
+/**
  * The most useful earlier short-turn option, if any: among trams that stop
  * short of the destination and arrive before the next full tram, pick the
  * stop closest to the destination (fewest stops short) and return every

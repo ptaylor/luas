@@ -16,6 +16,7 @@ import {
   tramsTo,
   tramsToward,
   shortTurnsToward,
+  departuresToward,
   earlierOption,
   journeyDirection,
   originsFor,
@@ -339,6 +340,57 @@ test("short turns and branch forks: earlierOption finds the closest stop served 
   const closest = earlierOption(onlyShort, "BAL", "CPK");
   assert.equal(closest.stop.code, "SAN");
   assert.deepEqual(closest.trams.map((t) => t.dueMins), [5]);
+});
+
+test("departuresToward lists all direction trams, marking which reach the destination", () => {
+  const balally = parseForecastXml(
+    '<stopInfo created="2026-01-01T00:00:00" stop="Balally" stopAbv="BAL">' +
+      '<direction name="Inbound"><tram dueMins="6" destination="Broombridge" /></direction>' +
+      '<direction name="Outbound">' +
+      '<tram dueMins="2" destination="Sandyford" />' +
+      '<tram dueMins="4" destination="Sandyford" />' +
+      '<tram dueMins="7" destination="Brides Glen" />' +
+      '<tram dueMins="12" destination="Sandyford" />' +
+      '<tram dueMins="20" destination="Brides Glen" />' +
+      "</direction></stopInfo>",
+  );
+  const deps = departuresToward(balally, "BAL", "CPK");
+  assert.deepEqual(deps.map((d) => d.dueMins), [2, 4, 7, 12, 20]);
+  assert.deepEqual(deps.map((d) => d.reachesDestination), [false, false, true, false, true]);
+  assert.deepEqual(deps.map((d) => d.stopsShort), [1, 1, 0, 1, 0]);
+  assert.ok(deps.slice(0, 2).every((d) => d.destination === "Sandyford" && d.reach.code === "SAN"));
+  assert.ok(deps[2].destination === "Brides Glen" && deps[2].reach.code === "CPK");
+
+  // Heuston -> The Point: Connolly short turns interleave with The Point trams.
+  const heu = parseForecastXml(fixture("forecast-heuston.xml"));
+  const toPoint = departuresToward(heu, "HEU", "TPT");
+  assert.deepEqual(toPoint.map((d) => d.dueMins), [2, 12, 13, 20, 25, 33, 43]);
+  assert.deepEqual(toPoint.map((d) => d.reachesDestination), [false, true, true, false, true, true, true]);
+  assert.deepEqual(toPoint.map((d) => d.stopsShort), [4, 0, 0, 4, 0, 0, 0]);
+
+  // Branch fork: Tallaght trams reach Belgard on the way toward Saggart.
+  const fork = parseForecastXml(
+    '<stopInfo created="2026-01-01T00:00:00" stop="Heuston" stopAbv="HEU">' +
+      '<direction name="Outbound">' +
+      '<tram dueMins="1" destination="Tallaght" />' +
+      '<tram dueMins="6" destination="Saggart" />' +
+      "</direction></stopInfo>",
+  );
+  const toSaggart = departuresToward(fork, "HEU", "SAG");
+  assert.deepEqual(toSaggart.map((d) => [d.dueMins, d.reachesDestination, d.reach.code, d.stopsShort]), [
+    [1, false, "BEL", 5],
+    [6, true, "SAG", 0],
+  ]);
+
+  // Wrong line or unreachable pairs return nothing.
+  assert.deepEqual(departuresToward(balally, "BAL", "HEU"), []);
+  // Wrong-direction labels are not included even if the destination matches.
+  const wrongDir = parseForecastXml(
+    '<stopInfo created="2026-01-01T00:00:00" stop="Balally" stopAbv="BAL">' +
+      '<direction name="Inbound"><tram dueMins="3" destination="Sandyford" /></direction>' +
+      "</stopInfo>",
+  );
+  assert.deepEqual(departuresToward(wrongDir, "BAL", "CPK"), []);
 });
 
 test("short turns on the Red Line and across the branch fork", () => {
