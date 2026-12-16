@@ -19,19 +19,30 @@ Live site: <https://ptaylor.github.io/luas/>
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  ● Green Line          Service normal           │
+│  ● Green Line                                   │
 │                                                 │
 │  Next tram from Ranelagh         ╭─────────╮    │
 │  to Broombridge                  │    1    │    │
-│  Inbound · 3 trams forecast      │   min   │    │
+│                                  │   min   │    │
 │                                  ╰─────────╯    │
-│  updated just now · refreshes every 30s  ↻      │
+│                                        ↻        │
 ├─────────────────────────────────────────────────┤
-│  LATER TO BROOMBRIDGE                           │
-│  11 min                                due 20:17 │
-│  27 min                                due 20:33 │
+│  NEXT TIMES FROM RANELAGH                       │
+│  Faded rows do not reach Broombridge            │
+│  1 min                        to Broombridge     │
+│  11 min                       to Broombridge     │
 └─────────────────────────────────────────────────┘
 ```
+
+**Design:** warm paper/stone background in light mode, deep charcoal in dark,
+and always-dark countdown card with the Luas tram-band **yellow**
+(`#f4d93a`) as the signature colour — top band, countdown ring, minutes
+number and icon band. Deliberately minimal: no Inbound/Outbound labels, no
+"service normal" badge (shown only when disrupted), no "updated" text, no
+"Refresh" label (icon only, bottom right), no manual-pick note and no “N
+trams” count under the destination (the feed cannot reliably say a tram is
+the last of the day, so the count is omitted); the larger countdown ring and
+compact card keep the next tram unmissable.
 
 ## What it does
 
@@ -40,16 +51,39 @@ Live site: <https://ptaylor.github.io/luas/>
   list — search ignores case, accents and punctuation (e.g. `busaras`,
   `stephens`, `ran`). Works with touch, mouse or keyboard (↑/↓ to move, Enter
   to choose, Esc to dismiss); no dependence on the native select type-ahead.
-  The app knows the network topology — the Green Line is linear, and the Red
-  Line is a trunk (The Point → Belgard) that forks at Belgard to Tallaght and
-  Saggart — so it works out Inbound/Outbound direction and filters the live
-  forecast to trams that actually pass through your destination. Short turns
-  (a tram terminating at Parnell, Connolly, Belgard or Sandyford) and the other
-  Red Line branch are excluded.
+  The app knows the network topology — the Green Line has a one-way city-centre
+  loop around O'Connell Street and Abbey Street (northbound/Inbound via
+  Westmoreland → O'Connell - GPO → O'Connell Upper; southbound/Outbound via
+  Parnell → Marlborough → Trinity), and the Red Line is a trunk (The Point →
+  Belgard) that forks at Belgard to Tallaght and Saggart — so it works out
+  Inbound/Outbound direction and filters the live forecast to trams that
+  actually pass through your destination. Short turns (a tram terminating at
+  Parnell, Connolly, Belgard or Sandyford) and the other Red Line branch are
+  excluded.
 - **Nearest stop automatically.** Browser geolocation finds the closest stop
-  that can reach your destination on a single tram (same line and branch). The
-  nearest stop and its distance are shown under **From**, e.g.
-  *Nearest stop to you: Ranelagh · 420 m away*, and in the result card.
+  that can reach your destination (directly, or on the other line via the city
+  interchange). The nearest stop and its distance are shown under **From**,
+  e.g. *Nearest stop to you: Ranelagh · 420 m away*, and in the result card.
+- **Cross-line journeys via the direction-aware city interchange.** If the
+  nearest stop is on the other Luas line than the destination — e.g. standing
+  near **Balally** (Green Line) with a destination of **Smithfield** (Red Line)
+  — the app rides the nearer line to the crossover stop as its tram
+  destination. Because of the one-way city loop:
+  - **From the south (Green Inbound)**: the crossover is **O’Connell - GPO**
+    (Green), about 120 m from **Abbey Street** (Red).
+  - **From the north (Green Outbound)**: the crossover is **Marlborough**
+    (Green), about 80 m from **Abbey Street** (Red).
+  - **From the Red Line**: the tram destination is **Abbey Street** (Red), and
+    the walking change is to **Marlborough** for southern Green destinations
+    (Outbound) or **O’Connell - GPO** for northern Green destinations
+    (Inbound).
+
+  The result makes clear this is **not the final destination**: an
+  *Interchange* badge and a callout say e.g. *Change to the Red Line at Abbey
+  Street for Smithfield. Get off at O’Connell - GPO — Abbey Street is about
+  120 m away. Then take an Outbound Red Line tram to Smithfield.* The **From**
+  picker groups direct stops and other-line stops ("change for …"), and a
+  manually chosen stop on the other line uses the same cross-line plan.
 - **Always overridable.** If location is denied, unavailable, unsupported or
   just wrong, pick any valid starting stop from the **From** dropdown. The
   **Use my location** button retries geolocation at any time and puts you back
@@ -77,8 +111,8 @@ Live site: <https://ptaylor.github.io/luas/>
   earlier tram that is not quite going your way — without mistaking it for a
   direct one.
 - **Refreshes itself.** Live times update every 30 seconds while the page is
-  visible, immediately when you come back to the tab, and with a manual Refresh
-  button when you're impatient.
+  visible, immediately when you come back to the tab, and with the refresh
+  icon in the bottom-right corner of the countdown card when you're impatient.
 - **Honest failure states.** If the feed is unreachable, the app says so
   clearly and offers **Try again**. If you had times already, it keeps them
   visible with a "showing last known times" banner instead of silently going
@@ -218,14 +252,14 @@ Agency); the older `/xml/getstopinform.xml` path is gone and returns 404.
 | Path | What it is |
 | --- | --- |
 | `index.html` | The single page: markup, inline CSS, CSP, PWA meta tags, module entry, result container. |
-| `js/luas.js` | Pure forecast engine: feed URL, XML parser, network topology (Green linear path; Red trunk + Tallaght/Saggart branches), direction and reachable-origin logic, `tramsToward` filtering, `departuresToward` full departure list, `shortTurnsToward`/`earlierOption` partial-route detection, `searchStops` destination search, haversine nearest-stop ranking, distance formatting, countdown maths. DOM-free, storage-free and network-free so Node can import it. |
+| `js/luas.js` | Pure forecast engine: feed URL, XML parser, network topology (one-way Green city loop with directional Inbound/Outbound paths and a Parnell short-turn branch; Red trunk + Tallaght/Saggart branches), direction and reachable-origin logic, single-line and direction-aware cross-line planning (`journeyPlan`, `journeyOrigins`, `nearestJourneyOrigins`), `tramsToward` filtering, `departuresToward` full departure list, `shortTurnsToward`/`earlierOption` partial-route detection, `searchStops` destination search, haversine nearest-stop ranking, distance formatting, countdown maths. DOM-free, storage-free and network-free so Node can import it. |
 | `js/stops.js` | Vendored lines and stops (67 stops, codes, order, park & ride, coordinates) generated by `tools/refresh-stops.sh` from the TII API. |
-| `js/app.js` | DOM rendering, searchable destination combobox (touch/keyboard, mobile-friendly), destination-first flow, geolocation and nearest-stop selection with manual override, URL state, live fetch and 30-second refresh, ticking countdown, full next-times list with faded unsuitable rows, service-worker registration, install prompt, offline/online handling. |
+| `js/app.js` | DOM rendering, searchable destination combobox (touch/keyboard, mobile-friendly), destination-first flow, geolocation and nearest-stop selection across both lines with manual override, cross-line "Interchange / Not final destination" callout, URL state, live fetch and 30-second refresh, ticking countdown, full next-times list with faded unsuitable rows, service-worker registration, install prompt, offline/online handling. |
 | `manifest.webmanifest` | Name, icons, colours, `display: standalone`, relative `start_url`/`scope`. |
 | `sw.js` | Service worker: cache-first app shell keyed by `VERSION`; same-origin GETs only; never caches live forecasts. |
-| `icons/` | Active **Sand** icon sources (`icon.svg` + `icon-maskable.svg`) and generated PNGs (180, 192, 512, 512 maskable). |
-| `icons/alternatives/` | All eleven icon study variants saved as standalone full-bleed SVG files (`current`, `sand`, `linen`, `slate`, `graphite`, `clay`, `moss`, `ink`, `profile-linen`, `profile-slate`, `profile-clay`). |
-| `icons.html` | Self-contained icon study page (open `/icons.html` locally): original purple icon, Sand (marked in use), six front-on pantograph designs and three profile pantograph designs shown at app, maskable, circular and small sizes with a safe-zone guide. Not published. |
+| `icons/` | Active **Signature** icon sources: `icon.svg` (transparent background, ink tram, cream windscreen, yellow `#f4d93a` band and rail) and `icon-maskable.svg` (ink ground, cream tram, yellow band) plus generated PNGs (180, 192, 512, 512 maskable). |
+| `icons/alternatives/` | All twelve icon study variants saved as standalone full-bleed SVG files (`signature`, `current`, `sand`, `linen`, `slate`, `graphite`, `clay`, `moss`, `ink`, `profile-linen`, `profile-slate`, `profile-clay`). |
+| `icons.html` | Self-contained icon study page (open `/icons.html` locally): Signature (marked in use), original purple icon, Sand, six front-on pantograph designs and three profile pantograph designs shown at app, maskable, circular and small sizes with a safe-zone guide. Not published. |
 | `tools/make-icons.sh` | Rasterises the SVGs with ImageMagick and checks transparency/opacity. |
 | `tools/refresh-stops.sh` | Fetches the TII stop list and regenerates `js/stops.js` (curl + Python 3 stdlib). |
 | `worker/luas-forecast.js` | Cloudflare Worker relay: fetches the TII forecast XML server-side and adds CORS headers for the allowed origins. Deployed at `luas-forcast.pftylr.workers.dev`. |
@@ -261,6 +295,26 @@ Agency); the older `/xml/getstopinform.xml` path is gone and returns 404.
 - `departuresToward(forecast, from, to)` returns every direction-matching tram
   sorted by time, with `reachesDestination`, `reach` and `stopsShort` — the
   full "Next times" list, where unsuitable rows are faded and labelled.
+- One-way Green Line city loop: `journeyDirection(from, to)` walks
+  direction-specific paths — Inbound (northbound) via Westmoreland →
+  O’Connell - GPO → O’Connell Upper, plus a Parnell branch for inbound short
+  turns; Outbound (southbound) via Parnell → Marlborough → Trinity. Northbound
+  passengers therefore cannot ride to Marlborough/Trinity, and southbound
+  passengers cannot ride to O’Connell - GPO/Upper/Westmoreland; `originsFor`,
+  `tramsToward`, `shortTurnsToward` and `departuresToward` all use these paths.
+- Cross-line planning: the Red and Green Lines cross without a shared stop,
+  using **Abbey Street (Red) ↔ O’Connell - GPO (Green)** (~120 m) from the
+  south/Inbound side and **Abbey Street (Red) ↔ Marlborough (Green)** (~80 m)
+  from the north/Outbound side. `journeyPlan(from, destination)` returns
+  either a `direct` plan or an `interchange` plan with `tramDestination` (the
+  direction-appropriate crossover stop on the start line), `changeTo` (the
+  stop on the destination line), `walkMeters` and `onwardDirection`.
+  `journeyOrigins()` and `nearestJourneyOrigins()` rank valid stops on both
+  lines together, so the nearer line wins and the countdown/list target
+  `tramDestination` rather than the final destination. The UI keeps the final
+  destination in the search box, shows *Interchange / Not final destination*
+  and the change instructions, and disables nothing: manual other-line starts
+  work the same way.
 - `originsFor(destination)` lists every stop with a single-tram route to the
   destination (same line and branch, excluding the destination itself);
   `nearestOrigins(position, destination)` ranks those by great-circle distance
@@ -275,7 +329,7 @@ Agency); the older `/xml/getstopinform.xml` path is gone and returns 404.
 npm test        # node --test, no dependencies
 ```
 
-The 36 tests cover:
+The 38 tests cover:
 
 - the vendored stop list (counts, unique codes, both lines, lookup) and
   destination search (case/accent/punctuation-insensitive names, codes,
@@ -283,9 +337,16 @@ The 36 tests cover:
 - relay URL construction and unknown stop rejection;
 - parsing the three captured forecast snapshots, including DUE handling,
   notice pseudo-trams, destination ordering and case-insensitive filtering;
-- network topology: Green Line direction, Red Line trunk and Tallaght/Saggart
-  branches, impossible pairs, valid origins counts, nearest-stop ranking,
-  haversine distances and distance formatting, stop-name matching;
+- network topology: one-way Green Line city loop (Inbound vs Outbound stops,
+  Parnell branch, against-loop unreachability), Red Line trunk and
+  Tallaght/Saggart branches, impossible pairs, valid origins counts,
+  nearest-stop ranking, haversine distances and distance formatting,
+  stop-name matching;
+- cross-line interchange: direction-aware pairs (O’Connell - GPO ~120 m from
+  the south, Marlborough ~80 m from the north), Balally → Smithfield
+  (via O’Connell - GPO), Dominick → Smithfield (via Marlborough), Heuston →
+  Central Park / Broombridge, direct vs interchange plans, origins including
+  both lines, nearest-line choice, and invalid/against-loop edge cases;
 - tram filtering: short turns, both Red Line branches, direction labels and
   unreachable pairs via `tramsToward`; full departure lists with reach/short
   metadata via `departuresToward`; earlier-option detection for Sandyford
@@ -299,7 +360,7 @@ The 36 tests cover:
 - PWA invariants: manifest fields, PNG dimensions, CSP, no inline script,
   relative asset references, service-worker shell URLs and version agreement,
   no forecast caching, pure engine modules, publish whitelist, tooling, the
-  active Sand icon, saved study alternatives, and the self-contained icon
+  active Signature icon, saved study alternatives, and the self-contained icon
   study page staying out of the published site.
 
 ## Limitations and next steps
@@ -307,13 +368,20 @@ The 36 tests cover:
 - Live times depend on the Cloudflare Worker relay; if the Worker is renamed,
   disabled or hits its free-tier limits, the app shows its "Couldn't reach live
   times" card (and keeps last-known times with a banner if it had them).
-- The app only models direct single-tram journeys. The two Luas lines are not
-  connected at a shared stop and the Red Line branches split at Belgard
-  (Cookstown/Hospital/Tallaght vs Fettercairn/Saggart), so a destination on a
-  different branch does not offer the other branch's stops as origins.
-  Short-turn alternatives show how many stops short they end, but no walking
-  time or onward connection is calculated — interchange guidance is not
-  modelled.
+- Cross-line journeys use the two city-centre walking interchanges — **Abbey
+  Street (Red) ↔ O’Connell - GPO (Green)** (~120 m) for northbound/Inbound
+  Green travel and **Abbey Street (Red) ↔ Marlborough (Green)** (~80 m) for
+  southbound/Outbound Green travel. The countdown and next-times list show
+  the first leg to the crossover stop plus instructions for the change and
+  onward direction; the onward tram's own departure times are not fetched or
+  combined into a total journey time.
+- The Green Line city-centre loop is one-way, so stops on one side cannot be
+  reached directly from the other (e.g. Balally → Marlborough or Balally →
+  Trinity need a change at the city ends); the app offers only single-tram
+  routes or the modelled Red/Green interchanges. Same-line Red Line branch
+  changes (e.g. Cookstown → Saggart via Belgard) are also not modelled as
+  transfers. Short-turn alternatives show how many stops short they end, but
+  no walking time or onward connection is calculated.
 - Nearest-stop distance is straight-line (haversine) from GPS, not walking
   distance, and GPS accuracy near dense stops can be tens of metres. The
   **From** dropdown is the override, and **Use my location** retries.

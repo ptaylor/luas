@@ -308,6 +308,19 @@ a { color: var(--accent); }
     <rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#c8f169"/>
   </symbol>
 
+  <!-- Signature: active icon — yellow band and rail on ink with cream tram -->
+  <symbol id="icon-signature" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="#1b2022"/>
+    <rect x="17" y="13" width="30" height="32" rx="8" fill="#f4efe3"/>
+    <rect x="21.5" y="18" width="21" height="12" rx="3" fill="#1b2022"/>
+    <rect x="21.5" y="33" width="21" height="3" rx="1.5" fill="#f4d93a"/>
+    <circle cx="24" cy="40" r="2.2" fill="#1b2022"/>
+    <circle cx="40" cy="40" r="2.2" fill="#1b2022"/>
+    <rect x="22" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/>
+    <rect x="37.5" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/>
+    <rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#f4d93a"/>
+  </symbol>
+
   <!-- Sand: same silhouette as current, muted sand/slate/sage -->
   <symbol id="icon-sand" viewBox="0 0 64 64">
     <rect width="64" height="64" fill="#e9e3d6"/>
@@ -478,8 +491,9 @@ a { color: var(--accent); }
   <header>
     <p class="eyebrow">Icon study</p>
     <h1>Alternative Luas icons</h1>
-    <p class="lede">The current mark alongside ten directions: one muted recolour without the pantograph, six front-on pantograph studies, and three with the tram in profile under its roof arms. All are flat 64&nbsp;×&nbsp;64 SVGs drawn inside the maskable safe zone.</p>
+    <p class="lede">The active Signature yellow-band icon alongside the earlier studies: the original purple mark, a muted Sand recolour, six front-on pantograph designs, and three with the tram in profile under its roof arms. All are flat 64&nbsp;×&nbsp;64 SVGs drawn inside the maskable safe zone.</p>
     <div class="toolbar">
+      <a class="jump" href="#signature">Signature</a>
       <a class="jump" href="#current">Current</a>
       <a class="jump" href="#muted">Muted</a>
       <a class="jump" href="#pantograph">Pantograph studies</a>
@@ -491,6 +505,7 @@ a { color: var(--accent); }
   <div class="glance" aria-label="All icons at a glance">
     <h2>At a glance</h2>
     <div class="dock">
+      <span class="dock-icon" title="Signature"><svg viewBox="0 0 64 64"><use href="#icon-signature"/></svg></span>
       <span class="dock-icon" title="Current"><svg viewBox="0 0 64 64"><use href="#icon-current"/></svg></span>
       <span class="dock-icon" title="Sand"><svg viewBox="0 0 64 64"><use href="#icon-sand"/></svg></span>
       <span class="dock-icon" title="Linen"><svg viewBox="0 0 64 64"><use href="#icon-linen"/></svg></span>
@@ -504,6 +519,35 @@ a { color: var(--accent); }
       <span class="dock-icon" title="Profile Clay"><svg viewBox="0 0 64 64"><use href="#icon-profile-clay"/></svg></span>
     </div>
   </div>
+
+  <section id="signature">
+    <div class="section-head">
+      <h2>Signature</h2>
+      <p class="section-note">Active — yellow tram band on ink</p>
+    </div>
+    <div class="grid single">
+      <article class="card">
+        <div class="preview">
+          <div class="frame"><svg viewBox="0 0 64 64" role="img" aria-label="Signature Luas icon"><use href="#icon-signature"/></svg></div>
+          <div class="sizes" aria-hidden="true">
+            <span class="mask circle"><svg viewBox="0 0 64 64"><use href="#icon-signature"/></svg></span>
+            <span class="mask rounded"><svg viewBox="0 0 64 64"><use href="#icon-signature"/></svg></span>
+            <span class="mask small"><svg viewBox="0 0 64 64"><use href="#icon-signature"/></svg></span>
+            <span class="mask micro"><svg viewBox="0 0 64 64"><use href="#icon-signature"/></svg></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="card-top"><h3>Signature</h3><span class="tag in-use">In use</span></div>
+          <p>Yellow tram band and rail on deep ink with a warm-cream tram. The rounded browser icon has a transparent background; the maskable variant carries the ink ground.</p>
+          <div class="swatches">
+            <span class="swatch"><i style="background:#f4d93a"></i>#f4d93a</span>
+            <span class="swatch"><i style="background:#1b2022"></i>#1b2022</span>
+            <span class="swatch"><i style="background:#f4efe3"></i>#f4efe3</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
 
   <section id="current">
     <div class="section-head">
@@ -551,7 +595,7 @@ a { color: var(--accent); }
           </div>
         </div>
         <div class="meta">
-          <div class="card-top"><h3>Sand</h3><span class="tag">Muted</span><span class="tag in-use">In use</span></div>
+          <div class="card-top"><h3>Sand</h3><span class="tag">Muted</span></div>
           <p>Warm sand ground with a slate-charcoal tram and soft sage details. No purple, same recognisable silhouette.</p>
           <div class="swatches">
             <span class="swatch"><i style="background:#e9e3d6"></i>#e9e3d6</span>
@@ -774,7 +818,7 @@ a { color: var(--accent); }
   </section>
 
   <footer>
-    <p>Sand is the active app icon (<code>icons/icon.svg</code>, <code>icons/icon-maskable.svg</code> and the generated PNGs). Every variant is kept as a standalone full-bleed SVG in <code>icons/alternatives/</code>. All artwork stays inside the central 80% maskable circle.</p>
+    <p>Signature is the active app icon (<code>icons/icon.svg</code> is the transparent rounded variant, <code>icons/icon-maskable.svg</code> the ink-ground maskable variant, plus the generated PNGs). Every variant is kept as a standalone full-bleed SVG in <code>icons/alternatives/</code>. All artwork stays inside the central 80% maskable circle.</p>
     <p>Written with AI assistance: Claude Code (DeepSeek Flash / deepseek-flash, effort: high).</p>
   </footer>
 </main>

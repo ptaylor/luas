@@ -17,8 +17,9 @@ import {
   departuresToward,
   earlierOption,
   journeyDirection,
-  originsFor,
-  nearestOrigins,
+  journeyPlan,
+  journeyOrigins,
+  nearestJourneyOrigins,
   formatDistance,
   tramCountdown,
   isServiceNormal,
@@ -118,14 +119,6 @@ function formatClock(ms) {
   return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-function updatedLabel(elapsedMs) {
-  const seconds = Math.max(0, Math.floor(elapsedMs / 1000));
-  if (seconds < 5) return "updated just now";
-  if (seconds < 60) return `updated ${seconds}s ago`;
-  const minutes = Math.floor(seconds / 60);
-  return `updated ${minutes} min ago`;
-}
-
 function withFocusPreserved(render) {
   const active = document.activeElement;
   const id = active && active.id ? active.id : null;
@@ -142,9 +135,7 @@ function readUrl() {
   const params = new URLSearchParams(window.location.search);
   const to = getStop(params.get("to"));
   const from = getStop(params.get("from") || params.get("stop"));
-  const startValid = Boolean(
-    to && from && from.code !== to.code && originsFor(to.code).some((s) => s.code === from.code),
-  );
+  const startValid = Boolean(to && from && journeyPlan(from.code, to.code));
   return {
     destinationCode: to ? to.code : null,
     startCode: startValid ? from.code : null,
@@ -262,11 +253,23 @@ function populateStartSelect() {
     renderLocationNote();
     return;
   }
-  const options = state.position ? nearestOrigins(state.position, dest.code) : originsFor(dest.code);
+  const ranked = state.position
+    ? nearestJourneyOrigins(state.position, dest.code)
+    : journeyOrigins(dest.code);
   const nodes = [el("option", { value: "", text: "Choose your stop…" })];
-  for (const stop of options) {
-    const suffix = typeof stop.distanceMeters === "number" ? ` · ${formatDistance(stop.distanceMeters)}` : "";
-    nodes.push(el("option", { value: stop.code, text: `${stop.name}${suffix}` }));
+  const lineOrder = [dest.line, ...LINES.map((line) => line.id).filter((id) => id !== dest.line)];
+  for (const lineId of lineOrder) {
+    const stops = ranked.filter((stop) => stop.line === lineId);
+    if (!stops.length) continue;
+    const label = lineId === dest.line
+      ? `${lineName(lineId)} · direct to ${dest.name}`
+      : `${lineName(lineId)} · change for ${dest.name}`;
+    const group = el("optgroup", { label });
+    for (const stop of stops) {
+      const suffix = typeof stop.distanceMeters === "number" ? ` · ${formatDistance(stop.distanceMeters)}` : "";
+      group.append(el("option", { value: stop.code, text: `${stop.name}${suffix}` }));
+    }
+    nodes.push(group);
   }
   startSelect.replaceChildren(...nodes);
   if (state.startCode) startSelect.value = state.startCode;
@@ -311,7 +314,7 @@ function selectStartAndLoad(code, { manual, distance, note, tone = "" }) {
 function chooseNearestFromPosition() {
   const dest = getStop(state.destinationCode);
   if (!dest || !state.position) return;
-  const ranked = nearestOrigins(state.position, dest.code);
+  const ranked = nearestJourneyOrigins(state.position, dest.code);
   if (!ranked.length) {
     setLocationNote("No starting stop found for this destination — pick your stop above.", "warn");
     state.locating = false;
@@ -324,8 +327,7 @@ function chooseNearestFromPosition() {
   selectStartAndLoad(nearest.code, {
     manual: false,
     distance: nearest.distanceMeters,
-    note: `Nearest stop to you: ${nearest.name} · ${formatDistance(nearest.distanceMeters)} away`,
-    tone: "good",
+    note: `Nearest stop · ${formatDistance(nearest.distanceMeters)} away`,
   });
 }
 
@@ -336,7 +338,7 @@ function startLocate() {
   if (!("geolocation" in navigator)) {
     state.locating = false;
     state.status = state.startCode ? state.status : "idle";
-    setLocationNote("Location isn't available here — choose your starting stop above.", "warn");
+    setLocationNote("Location unavailable — choose your stop above.", "warn");
     renderResult();
     return;
   }
@@ -364,8 +366,8 @@ function startLocate() {
       const denied = error && error.code === 1;
       setLocationNote(
         denied
-          ? "Location permission was denied — pick your starting stop above."
-          : "Couldn't work out your location — pick your starting stop above.",
+          ? "Location denied — choose your stop above."
+          : "Couldn't locate you — choose your stop above.",
         "warn",
       );
       state.status = state.startCode ? (state.forecast ? "ready" : "loading") : "idle";
@@ -401,12 +403,12 @@ function applyDestination(code) {
   const stillValid =
     state.startManual &&
     state.startCode &&
-    originsFor(dest.code).some((s) => s.code === state.startCode);
+    journeyPlan(state.startCode, dest.code) !== null;
 
   if (stillValid) {
     state.locating = false;
     state.status = "loading";
-    setLocationNote("Picked manually — use “Use my location” to find your nearest stop.");
+    setLocationNote("");
     populateStartSelect();
     startSelect.value = state.startCode;
     syncUrl();
@@ -449,7 +451,7 @@ function onStartChange() {
   selectStartAndLoad(stop.code, {
     manual: true,
     distance: null,
-    note: "Picked manually — use “Use my location” to find your nearest stop.",
+    note: "",
   });
 }
 
@@ -465,15 +467,10 @@ function onLocateClick() {
 /* ------------------------------------------------------------------ result views */
 
 function iconImg() {
-  return el("img", { src: "./icons/icon.svg", alt: "", width: "48", height: "48" });
+  return el("img", { src: "./icons/icon-maskable.svg", alt: "", width: "44", height: "44" });
 }
 
 function renderIntro() {
-  const legend = el(
-    "div",
-    { class: "line-legend", "aria-label": "Luas lines" },
-    ...LINES.map((line) => el("span", { class: `line-pill ${line.id}`, text: line.name })),
-  );
   resultEl.replaceChildren(
     el(
       "div",
@@ -481,7 +478,6 @@ function renderIntro() {
       el("div", { class: "intro-icon" }, iconImg()),
       el("h2", { text: "Where are you headed?" }),
       el("p", { text: "Pick your destination station above and we'll find your nearest stop and the next tram going your way." }),
-      legend,
     ),
   );
 }
@@ -540,29 +536,31 @@ function renderErrorCard() {
 
 function serviceBadge() {
   const message = state.forecast?.message || "";
-  const normal = isServiceNormal(message);
-  return el("span", {
-    class: `status-badge${normal ? "" : " disrupted"}`,
-    text: normal ? "Service normal" : message,
-  });
+  if (isServiceNormal(message)) return null;
+  return el("span", { class: "status-badge disrupted", text: message });
 }
 
-function renderNoTrams() {
+function currentPlan() {
+  if (!state.startCode || !state.destinationCode) return null;
+  return journeyPlan(state.startCode, state.destinationCode);
+}
+
+function renderNoTrams(plan) {
   const start = getStop(state.startCode);
-  const dest = getStop(state.destinationCode);
-  const journey = journeyDirection(state.startCode, state.destinationCode);
+  const tramDest = plan.tramDestination;
+  const journey = journeyDirection(state.startCode, tramDest.code);
   const message = state.forecast?.message;
-  const earlier = earlierOption(state.forecast, state.startCode, state.destinationCode);
+  const earlier = earlierOption(state.forecast, state.startCode, tramDest.code);
   const nodes = [
     el(
       "div",
       { class: "card notice-card" },
       el("span", { class: "notice-icon" }, alertIcon()),
-      el("h2", { text: `No trams to ${dest.name}` }),
+      el("h2", { text: `No trams to ${tramDest.name}` }),
       el("p", {
-        text: `No upcoming trams to ${dest.name} are forecast from ${start.name}${
-          journey ? ` (${journey.direction})` : ""
-        } right now.${message ? ` ${message}.` : ""}`,
+        text: `No upcoming trams to ${tramDest.name} are forecast from ${start.name} right now.${
+          message ? ` ${message}.` : ""
+        }`,
       }),
       el(
         "button",
@@ -572,9 +570,9 @@ function renderNoTrams() {
       ),
     ),
   ];
-  if (earlier) nodes.push(buildEarlierCard(earlier, dest, false));
-  const departures = departuresToward(state.forecast, state.startCode, state.destinationCode);
-  if (departures.length) nodes.push(buildDepartureList(start, dest, departures));
+  if (earlier) nodes.push(buildEarlierCard(earlier, tramDest, false));
+  const departures = departuresToward(state.forecast, state.startCode, tramDest.code);
+  if (departures.length) nodes.push(buildDepartureList(start, tramDest, departures));
   resultEl.replaceChildren(...nodes);
 }
 
@@ -648,10 +646,6 @@ function buildEarlierCard(earlier, dest, hasMain) {
       ),
       el("div", { class: "earlier-times" }, rows),
     ),
-    el("p", {
-      class: "earlier-note",
-      text: `This tram terminates at ${earlier.stop.name} and does not reach ${dest.name}.`,
-    }),
   );
 }
 
@@ -704,17 +698,36 @@ function laterNote(tram, cd) {
   return `due ${formatClock(state.fetchedAt + tram.dueMins * 60_000)}`;
 }
 
-function renderJourney(trams) {
+function buildInterchangeCallout(plan) {
+  const tramDest = plan.tramDestination;
+  const change = plan.changeTo;
+  const walk = formatDistance(plan.walkMeters);
+  const onwardLine = lineName(change.line);
+  let title;
+  let detail;
+  if (plan.onwardDirection) {
+    title = `Change to the ${onwardLine} at ${change.name} for ${plan.destination.name}.`;
+    detail = `Get off at ${tramDest.name} — ${change.name} is about ${walk} away. Then take a ${onwardLine} tram to ${plan.destination.name}.`;
+  } else {
+    title = `Walk to ${plan.destination.name} from ${tramDest.name}.`;
+    detail = `Get off at ${tramDest.name} — ${plan.destination.name} is about ${walk} away and is your final destination.`;
+  }
+  return el(
+    "div",
+    { class: "interchange-callout", role: "note" },
+    el("span", { class: "interchange-tag", text: "Not final destination" }),
+    el("p", { class: "interchange-title", text: title }),
+    el("p", { class: "interchange-sub", text: detail }),
+  );
+}
+
+function renderJourney(trams, plan) {
   const start = getStop(state.startCode);
-  const dest = getStop(state.destinationCode);
-  const journey = journeyDirection(state.startCode, state.destinationCode);
-  const directionLabel = journey ? journey.direction : trams[0].direction;
+  const dest = plan.tramDestination;
   const first = trams[0];
   const elapsed = Date.now() - state.fetchedAt;
   const cd = tramCountdown(first, elapsed);
-
-  const metaParts = [directionLabel, trams.length === 1 ? "last tram forecast" : `${trams.length} trams forecast`];
-  if (typeof state.startDistance === "number") metaParts.push(`${formatDistance(state.startDistance)} away`);
+  const isInterchange = plan.mode === "interchange";
 
   const nextCard = el(
     "article",
@@ -723,7 +736,7 @@ function renderJourney(trams) {
       "div",
       { class: "next-head" },
       el("span", { class: "line-badge", text: lineName(start.line) }),
-      el("span", { class: "direction-badge", text: directionLabel }),
+      isInterchange ? el("span", { class: "interchange-badge", text: "Interchange" }) : null,
       serviceBadge(),
     ),
     el(
@@ -734,25 +747,24 @@ function renderJourney(trams) {
         { class: "next-copy" },
         el("p", { class: "next-kicker", text: `Next tram from ${start.name}` }),
         el("h2", { class: "next-dest", text: `to ${dest.name}` }),
-        el("p", { class: "next-meta", text: metaParts.join(" · ") }),
       ),
       buildCountdown(cd),
     ),
+    isInterchange ? buildInterchangeCallout(plan) : null,
     el(
       "div",
       { class: "next-foot" },
-      el("p", { class: "updated", dataset: { live: "updated" }, text: `${updatedLabel(elapsed)} · refreshes every ${REFRESH_MS / 1000}s` }),
       el(
         "button",
         {
           type: "button",
-          class: "btn refresh-btn",
+          class: "icon-btn refresh-btn",
           id: "refresh-btn",
-          dataset: { live: "refresh" },
+          "aria-label": "Refresh times",
+          title: "Refresh",
           onclick: () => loadForecast(),
         },
         refreshIcon(),
-        el("span", { text: state.refreshing ? "Refreshing…" : "Refresh" }),
       ),
     ),
   );
@@ -770,10 +782,10 @@ function renderJourney(trams) {
   }
   nodes.push(nextCard);
 
-  const earlier = earlierOption(state.forecast, state.startCode, state.destinationCode);
+  const earlier = earlierOption(state.forecast, state.startCode, dest.code);
   if (earlier) nodes.push(buildEarlierCard(earlier, dest, true));
 
-  const departures = departuresToward(state.forecast, state.startCode, state.destinationCode);
+  const departures = departuresToward(state.forecast, state.startCode, dest.code);
   if (departures.length) nodes.push(buildDepartureList(start, dest, departures));
 
   resultEl.replaceChildren(...nodes);
@@ -800,20 +812,28 @@ function renderResult() {
     renderErrorCard();
     return;
   }
-  const trams = tramsToward(state.forecast, state.startCode, state.destinationCode);
-  if (!trams.length) {
-    renderNoTrams();
+  const plan = currentPlan();
+  if (!plan) {
+    renderPickStart();
     return;
   }
-  renderJourney(trams);
+  const trams = tramsToward(state.forecast, state.startCode, plan.tramDestination.code);
+  if (!trams.length) {
+    renderNoTrams(plan);
+    return;
+  }
+  renderJourney(trams, plan);
 }
 
 /* ------------------------------------------------------------------ live ticking */
 
 function updateLive() {
   if (!state.forecast || !state.startCode || !state.destinationCode) return;
+  const plan = currentPlan();
+  if (!plan) return;
+  const target = plan.tramDestination.code;
   const elapsed = Date.now() - state.fetchedAt;
-  const trams = tramsToward(state.forecast, state.startCode, state.destinationCode);
+  const trams = tramsToward(state.forecast, state.startCode, target);
 
   if (trams.length) {
     const first = trams[0];
@@ -828,13 +848,9 @@ function updateLive() {
     const timer = resultEl.querySelector('[data-live="countdown"]');
     if (timer) timer.setAttribute("aria-label", countdownAria(cd));
 
-    const updated = resultEl.querySelector('[data-live="updated"]');
-    if (updated && !state.error) {
-      updated.textContent = `${updatedLabel(elapsed)} · refreshes every ${REFRESH_MS / 1000}s`;
-    }
   }
 
-  const departures = departuresToward(state.forecast, state.startCode, state.destinationCode);
+  const departures = departuresToward(state.forecast, state.startCode, target);
   departures.forEach((dep, i) => {
     const dcd = tramCountdown(dep, elapsed);
     const timeNode = resultEl.querySelector(`[data-live-departure="${i}"]`);
@@ -843,7 +859,7 @@ function updateLive() {
     if (clockNode) clockNode.textContent = laterNote(dep, dcd);
   });
 
-  const earlier = earlierOption(state.forecast, state.startCode, state.destinationCode);
+  const earlier = earlierOption(state.forecast, state.startCode, target);
   if (!earlier) return;
   earlier.trams.slice(0, 3).forEach((tram, i) => {
     const ecd = tramCountdown(tram, elapsed);
@@ -861,8 +877,7 @@ function syncRefreshButton() {
   if (!button) return;
   button.disabled = state.refreshing;
   button.classList.toggle("spinning", state.refreshing);
-  const label = button.querySelector("span");
-  if (label) label.textContent = state.refreshing ? "Refreshing…" : "Refresh";
+  button.setAttribute("aria-label", state.refreshing ? "Refreshing times" : "Refresh times");
 }
 
 async function loadForecast({ silent = false } = {}) {
@@ -1061,7 +1076,6 @@ function init() {
       state.status = "loading";
       populateStartSelect();
       startSelect.value = initial.startCode;
-      setLocationNote("Picked manually — use “Use my location” to find your nearest stop.");
     }
   }
 

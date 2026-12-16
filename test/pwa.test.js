@@ -52,6 +52,9 @@ test("index.html is a static PWA shell with no inline script", () => {
   assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/);
   assert.match(html, /<meta name="version" content="v\d+\.\d+">/);
   assert.match(html, /<link rel="manifest" href="manifest\.webmanifest">/);
+  assert.ok(!html.includes("Service normal"));
+  assert.ok(!html.includes("direction-badge"));
+  assert.ok(!html.includes("updated"));
   assert.match(html, /<link rel="apple-touch-icon" href="icons\/icon-180\.png">/);
   assert.match(html, /<script type="module" src="\.\/js\/app\.js"><\/script>/);
   assert.equal((html.match(/<script/g) || []).length, 1, "only the module entry may be a script");
@@ -124,7 +127,8 @@ test("engine stays pure and app module wires the feed and PWA hooks", () => {
   assert.ok(app.includes("departuresToward("));
   assert.ok(app.includes("earlierOption("));
   assert.ok(app.includes("searchStops("));
-  assert.ok(app.includes("nearestOrigins("));
+  assert.ok(app.includes("journeyPlan("));
+  assert.ok(app.includes("nearestJourneyOrigins("));
   assert.ok(app.includes("navigator.geolocation.getCurrentPosition"));
   assert.ok(!app.includes("/api/"));
 });
@@ -181,18 +185,20 @@ test("Cloudflare Worker relay source is complete and restricted to known origins
   assert.ok(config.includes('main = "luas-forecast.js"'));
 });
 
-test("active Sand icon is in place and all study alternatives are saved as SVGs", () => {
+test("active Signature icon is in place and all study alternatives are saved as SVGs", () => {
   const icon = read("icons/icon.svg");
   const maskable = read("icons/icon-maskable.svg");
-  assert.match(icon, /<rect width="64" height="64" rx="14" fill="#e9e3d6"\/>/);
-  assert.match(maskable, /<rect width="64" height="64" fill="#e9e3d6"\/>/);
+  assert.ok(!/<rect width="64" height="64"/.test(icon), "rounded icon uses a transparent background");
+  assert.match(maskable, /<rect width="64" height="64" fill="#1b2022"\/>/);
   for (const svg of [icon, maskable]) {
-    assert.ok(svg.includes('fill="#2f3639"'), "Sand tram body colour");
-    assert.ok(svg.includes('fill="#7d9485"'), "Sand sage accent");
+    assert.ok(svg.includes('fill="#f4d93a"'), "yellow signature band/rail");
+    assert.ok(svg.includes("#1b2022"), "ink colour");
+    assert.ok(svg.includes("#f4efe3"), "warm cream tram colour");
     assert.ok(!svg.includes("#4b1f7a"), "old purple background must be gone");
+    assert.ok(!svg.includes("#e9e3d6"), "old sand background must be gone");
   }
   for (const id of [
-    "current", "sand", "linen", "slate", "graphite", "clay", "moss", "ink",
+    "signature", "current", "sand", "linen", "slate", "graphite", "clay", "moss", "ink",
     "profile-linen", "profile-slate", "profile-clay",
   ]) {
     const rel = `icons/alternatives/${id}.svg`;
@@ -212,7 +218,7 @@ test("icon alternatives study page is self-contained and stays out of the publis
   assert.ok(!/<script\b/i.test(html), "study page should need no script");
   assert.ok(!/\bsrc="https?:/i.test(html), "study page should bundle no external assets");
   for (const id of [
-    "current", "sand", "linen", "slate", "graphite", "clay", "moss", "ink",
+    "signature", "current", "sand", "linen", "slate", "graphite", "clay", "moss", "ink",
     "profile-linen", "profile-slate", "profile-clay",
   ]) {
     assert.ok(html.includes(`<symbol id="icon-${id}"`), `missing icon-${id} symbol`);

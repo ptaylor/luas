@@ -28,7 +28,7 @@ magick -background none icons/icon-maskable.svg -strip -resize 180x180 icons/ico
 magick -background none icons/icon-maskable.svg -strip -resize 512x512 icons/icon-512-maskable.png
 
 # Verify transparency survived on the rounded icon: the corner must be fully
-# transparent, and the maskable icon's corner must be the opaque purple ground.
+# transparent, and the maskable icon's corner must be the opaque ink ground.
 magick -background none icons/icon-192.png \
   -format 'icon-192 corner %[pixel:p{2,2}] min-alpha %[fx:minima.a]\n' info:
 magick icons/icon-512-maskable.png \

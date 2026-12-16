@@ -21,6 +21,9 @@ import {
   journeyDirection,
   originsFor,
   nearestOrigins,
+  journeyPlan,
+  journeyOrigins,
+  nearestJourneyOrigins,
   distanceMeters,
   formatDistance,
   getStopByName,
@@ -130,10 +133,23 @@ test("notice pseudo-trams are kept out of destinations and trams", () => {
   assert.deepEqual(tramsTo(conn, "No trams forecast"), []);
 });
 
-test("network topology: linear Green Line and forked Red Line", () => {
-  assert.deepEqual(journeyDirection("RAN", "TRY"), { line: "green", direction: "Inbound", from: "RAN", to: "TRY" });
+test("network topology: one-way Green Line city loop and forked Red Line", () => {
+  assert.deepEqual(journeyDirection("RAN", "OGP"), { line: "green", direction: "Inbound", from: "RAN", to: "OGP" });
+  assert.equal(journeyDirection("RAN", "WES").direction, "Inbound");
   assert.deepEqual(journeyDirection("RAN", "BRI"), { line: "green", direction: "Outbound", from: "RAN", to: "BRI" });
-  assert.equal(journeyDirection("RAN", "TRY").direction, "Inbound");
+  // Parnell-terminating inbound trams reach Parnell from the south.
+  assert.equal(journeyDirection("RAN", "PAR").direction, "Inbound");
+  // One-way loop: from the south, northbound trams use O'Connell - GPO /
+  // Westmoreland and do not serve Marlborough or Trinity.
+  assert.equal(journeyDirection("RAN", "MAR"), null);
+  assert.equal(journeyDirection("RAN", "TRY"), null);
+  // From the north, southbound trams use Parnell/Marlborough/Trinity and do
+  // not serve O'Connell - GPO or Westmoreland.
+  assert.equal(journeyDirection("DOM", "MAR").direction, "Outbound");
+  assert.equal(journeyDirection("DOM", "PAR").direction, "Outbound");
+  assert.equal(journeyDirection("DOM", "OGP"), null);
+  assert.equal(journeyDirection("BRO", "STS").direction, "Outbound");
+  assert.equal(journeyDirection("STS", "BRO").direction, "Inbound");
   assert.equal(journeyDirection("HEU", "TAL").direction, "Outbound");
   assert.equal(journeyDirection("TAL", "HEU").direction, "Inbound");
   assert.equal(journeyDirection("FET", "HEU").direction, "Inbound");
@@ -156,8 +172,14 @@ test("originsFor only offers stops with a single-tram route to the destination",
   assert.equal(originsFor("HEU").length, 31);
   assert.ok(originsFor("HEU").some((s) => s.code === "TAL"));
   assert.ok(originsFor("HEU").some((s) => s.code === "SAG"));
-  assert.equal(originsFor("BRI").length, 34);
+  // Green outbound path excludes the northbound-only city stops.
+  assert.equal(originsFor("BRI").length, 31);
   assert.ok(originsFor("BRI").every((s) => s.line === "green"));
+  assert.equal(originsFor("BRI").some((s) => ["OGP", "OUP", "WES"].includes(s.code)), false);
+  assert.equal(originsFor("MAR").length, 7);
+  assert.ok(originsFor("MAR").every((s) => ["BRO", "CAB", "PHI", "GRA", "BRD", "DOM", "PAR"].includes(s.code)));
+  assert.equal(originsFor("OGP").length, 24);
+  assert.equal(originsFor("PAR").length, 32);
   assert.deepEqual(originsFor("ZZZ"), []);
 });
 
@@ -181,6 +203,110 @@ test("nearestOrigins ranks valid stops by distance from a position", () => {
   // Green Line destination from Ranelagh picks Ranelagh itself.
   const ranelagh = getStop("RAN");
   assert.equal(nearestOrigins({ latitude: ranelagh.lat, longitude: ranelagh.lon }, "BRI")[0].code, "RAN");
+});
+
+test("cross-line journeys use direction-aware Green Line interchanges", () => {
+  // From the south (Green Inbound), the crossover is O'Connell - GPO
+  // (about 120 m from Abbey Street). Example: Balally -> Smithfield.
+  const fromSouth = journeyPlan("BAL", "SMI");
+  assert.equal(fromSouth.mode, "interchange");
+  assert.equal(fromSouth.destination.code, "SMI");
+  assert.equal(fromSouth.tramDestination.code, "OGP");
+  assert.equal(fromSouth.direction, "Inbound");
+  assert.equal(fromSouth.changeTo.code, "ABB");
+  assert.equal(fromSouth.onwardDirection, "Outbound");
+  assert.ok(fromSouth.walkMeters > 100 && fromSouth.walkMeters < 140);
+  assert.equal(formatDistance(fromSouth.walkMeters), "120 m");
+
+  // From the north (Green Outbound), the crossover is Marlborough
+  // (about 80 m from Abbey Street). Example: Dominick -> Smithfield.
+  const fromNorth = journeyPlan("DOM", "SMI");
+  assert.equal(fromNorth.mode, "interchange");
+  assert.equal(fromNorth.tramDestination.code, "MAR");
+  assert.equal(fromNorth.direction, "Outbound");
+  assert.equal(fromNorth.changeTo.code, "ABB");
+  assert.equal(fromNorth.onwardDirection, "Outbound");
+  assert.ok(fromNorth.walkMeters > 50 && fromNorth.walkMeters < 100);
+  assert.equal(formatDistance(fromNorth.walkMeters), "80 m");
+
+  // Red Line start to a southern Green Line destination: walk from Abbey
+  // Street to Marlborough and take Outbound Green.
+  const toSouthGreen = journeyPlan("HEU", "CPK");
+  assert.equal(toSouthGreen.mode, "interchange");
+  assert.equal(toSouthGreen.tramDestination.code, "ABB");
+  assert.equal(toSouthGreen.direction, "Inbound");
+  assert.equal(toSouthGreen.changeTo.code, "MAR");
+  assert.equal(toSouthGreen.onwardDirection, "Outbound");
+
+  // Red Line start to a northern Green Line destination: walk to O'Connell - GPO
+  // and take Inbound Green.
+  const toNorthGreen = journeyPlan("HEU", "BRO");
+  assert.equal(toNorthGreen.mode, "interchange");
+  assert.equal(toNorthGreen.tramDestination.code, "ABB");
+  assert.equal(toNorthGreen.changeTo.code, "OGP");
+  assert.ok(toNorthGreen.walkMeters > 100 && toNorthGreen.walkMeters < 140);
+  assert.equal(toNorthGreen.onwardDirection, "Inbound");
+
+  // Destination is the interchange stop itself: no second tram leg needed.
+  const atInterchangeDest = journeyPlan("BAL", "ABB");
+  assert.equal(atInterchangeDest.mode, "interchange");
+  assert.equal(atInterchangeDest.tramDestination.code, "OGP");
+  assert.equal(atInterchangeDest.changeTo.code, "ABB");
+  assert.equal(atInterchangeDest.onwardDirection, null);
+
+  // Direct journeys stay direct, including one-way city-loop destinations.
+  const direct = journeyPlan("RAN", "BRI");
+  assert.equal(direct.mode, "direct");
+  assert.equal(direct.tramDestination.code, "BRI");
+  assert.equal(direct.changeTo, null);
+  assert.equal(direct.walkMeters, 0);
+  assert.equal(journeyPlan("BAL", "OGP").mode, "direct");
+  assert.equal(journeyPlan("BAL", "MAR"), null, "Marlborough is southbound-only");
+  assert.equal(journeyPlan("BAL", "TRY"), null, "Trinity is southbound-only");
+
+  // Invalid pairs.
+  assert.equal(journeyPlan("BAL", "BAL"), null);
+  assert.equal(journeyPlan("MAR", "SMI"), null, "already at the Green interchange stop");
+  assert.equal(journeyPlan("OGP", "SMI"), null, "no tram from O'Connell - GPO to itself");
+  assert.equal(journeyPlan("COO", "SAG"), null, "Red branches need the direct-line model");
+  assert.equal(journeyPlan("ZZZ", "SMI"), null);
+});
+
+test("journeyOrigins and nearestJourneyOrigins include the alternative line", () => {
+  const origins = journeyOrigins("SMI");
+  assert.equal(origins.length, 62);
+  assert.ok(origins.some((s) => s.code === "BAL"));
+  assert.ok(origins.some((s) => s.code === "DOM"));
+  assert.ok(origins.some((s) => s.code === "HEU"));
+  assert.ok(!origins.some((s) => s.code === "SMI"), "destination is not an origin");
+  assert.ok(!origins.some((s) => s.code === "OGP"), "inbound interchange stop is not a tram origin");
+  assert.ok(!origins.some((s) => s.code === "MAR"), "outbound interchange stop is not a tram origin");
+  assert.ok(!origins.some((s) => s.code === "OUP"), "northbound-only stop cannot reach the inbound crossover");
+  assert.ok(!origins.some((s) => s.code === "TRY"), "southbound-only stop cannot reach the outbound crossover");
+  assert.deepEqual(journeyOrigins("ZZZ"), []);
+
+  // Standing at Balally with Smithfield as destination: Green stop wins.
+  const balally = getStop("BAL");
+  const fromBalally = nearestJourneyOrigins({ latitude: balally.lat, longitude: balally.lon }, "SMI");
+  assert.equal(fromBalally[0].code, "BAL");
+  assert.equal(fromBalally[0].line, "green");
+  assert.ok(fromBalally[0].distanceMeters < 1);
+  assert.ok(fromBalally.some((s) => s.line === "red"));
+
+  // Standing at Heuston heading to Central Park: Red stop wins via interchange.
+  const heuston = getStop("HEU");
+  const fromHeuston = nearestJourneyOrigins({ latitude: heuston.lat, longitude: heuston.lon }, "CPK");
+  assert.equal(fromHeuston[0].code, "HEU");
+  assert.equal(fromHeuston[0].line, "red");
+  assert.equal(journeyPlan(fromHeuston[0].code, "CPK").mode, "interchange");
+
+  // Same-line nearest still chooses the direct stop.
+  const balallyToCentralPark = nearestJourneyOrigins({ latitude: balally.lat, longitude: balally.lon }, "CPK");
+  assert.equal(balallyToCentralPark[0].code, "BAL");
+
+  assert.deepEqual(nearestJourneyOrigins(null, "SMI"), []);
+  assert.ok(nearestJourneyOrigins({ latitude: balally.lat, longitude: balally.lon }, "SMI")
+    .every((s, i, arr) => i === 0 || s.distanceMeters >= arr[i - 1].distanceMeters));
 });
 
 test("distance and distance formatting", () => {
@@ -232,11 +358,16 @@ test("tramsToward keeps only trams that pass the destination in the right direct
   assert.deepEqual(tramsToward(ran, "RAN", "SAN").map((t) => t.dueMins), [5, 8, 17, 23, 36, 40]);
   // Inbound to Broombridge: only Broombridge trams, not Parnell short turns.
   assert.deepEqual(tramsToward(ran, "RAN", "BRO").map((t) => t.dueMins), [0, 11, 27]);
-  // Inbound to Parnell: both Broombridge and Parnell trams pass it.
-  assert.deepEqual(tramsToward(ran, "RAN", "PAR").map((t) => t.dueMins), [0, 6, 11, 17, 27, 30, 43]);
-  // Direction is respected: trams to Trinity are inbound, not Sandyford.
-  assert.ok(tramsToward(ran, "RAN", "TRY").every((t) => t.direction === "Inbound"));
-  assert.ok(tramsToward(ran, "RAN", "TRY").every((t) => t.destination !== "Sandyford" && t.destination !== "Brides Glen"));
+  // Inbound to Parnell: northbound Parnell short turns terminate there; the
+  // Broombridge trams use the other side of the one-way loop and skip Parnell.
+  assert.deepEqual(tramsToward(ran, "RAN", "PAR").map((t) => t.dueMins), [6, 17, 30, 43]);
+  // Inbound to O'Connell - GPO: both Broombridge and Parnell trams pass it.
+  assert.deepEqual(tramsToward(ran, "RAN", "OGP").map((t) => t.dueMins), [0, 6, 11, 17, 27, 30, 43]);
+  assert.deepEqual(tramsToward(ran, "RAN", "WES").map((t) => t.dueMins), [0, 6, 11, 17, 27, 30, 43]);
+  // One-way loop: south of the city, inbound trams cannot reach the
+  // southbound-only Marlborough or Trinity stops.
+  assert.deepEqual(tramsToward(ran, "RAN", "MAR"), []);
+  assert.deepEqual(tramsToward(ran, "RAN", "TRY"), []);
 
   const heu = parseForecastXml(fixture("forecast-heuston.xml"));
   assert.deepEqual(tramsToward(heu, "HEU", "TAL").map((t) => t.dueMins), [3, 14, 27]);
