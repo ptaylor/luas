@@ -363,8 +363,7 @@ attribute.
     start override and handle denial/timeout gracefully.
   - UI style rules: signature yellow `--yellow: #f4d93a` (Luas tram band) on
     a warm paper/stone light background and charcoal dark background, with an
-    always-dark ink hero countdown card (yellow top band, ring, minutes
-    number). Keep the interface minimal: no Inbound/Outbound labels in the UI
+    always-dark ink hero countdown card (yellow ring, minutes number). Keep the interface minimal: no Inbound/Outbound labels in the UI
     (directions remain internal in `journeyPlan`), no "service normal" badge
     (show `.status-badge.disrupted` only when the feed message is not
     normal), no "updated…" text or "Refresh" word (icon-only `.icon-btn`

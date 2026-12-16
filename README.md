@@ -21,8 +21,8 @@ Live site: <https://ptaylor.github.io/luas/>
 
 **Design:** warm paper/stone background in light mode, deep charcoal in dark,
 and always-dark countdown card with the Luas tram-band **yellow**
-(`#f4d93a`) as the signature colour — top band, countdown ring, minutes
-number and icon band. Deliberately minimal: no Inbound/Outbound labels, no
+(`#f4d93a`) as the signature colour — countdown ring, minutes number and
+icon band. Deliberately minimal: no Inbound/Outbound labels, no
 "service normal" badge (shown only when disrupted), no "updated" text, no
 "Refresh" label (icon only, bottom right), no manual-pick note and no “N
 trams” count under the destination (the feed cannot reliably say a tram is
