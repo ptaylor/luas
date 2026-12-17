@@ -23,7 +23,7 @@ test("web app manifest is valid and installable", () => {
   assert.equal(manifest.scope, "./");
   assert.equal(manifest.display, "standalone");
   assert.match(manifest.background_color, /^#[0-9a-f]{6}$/i);
-  assert.match(manifest.theme_color, /^#[0-9a-f]{6}$/i);
+  assert.equal(manifest.theme_color.toLowerCase(), "#ffd100");
   const sizes = new Set(manifest.icons.map((i) => i.sizes));
   assert.ok(sizes.has("192x192"));
   assert.ok(sizes.has("512x512"));
@@ -48,7 +48,7 @@ test("index.html is a static PWA shell with no inline script", () => {
   assert.match(html, /^<!doctype html>/);
   assert.match(html, /<html lang="en">/);
   assert.match(html, /<meta name="viewport" content="[^"]*viewport-fit=cover/);
-  assert.match(html, /<meta name="theme-color" content="#faf7f2"/);
+  assert.match(html, /<meta name="theme-color" content="#ffd100"/);
   assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/);
   assert.match(html, /<meta name="version" content="v\d+\.\d+">/);
   assert.match(html, /<link rel="manifest" href="manifest\.webmanifest">/);
