@@ -28,12 +28,12 @@ Working PWA with destination-first flow, geolocation nearest-stop selection,
 manual start override, cross-line interchange journeys, earlier short-turn and
 branch options, full next-times list, searchable destination picker and live
 forecasts, covered by `npm test` (38 tests). The
-active app icon is the **Signature** design (yellow tram band/rail `#f4d93a`
+active app icon is the **Signature** design (yellow tram band/rail `#ffd100`
 on ink `#1b2022` with warm cream `#f4efe3`; rounded `icon.svg` has a
 transparent background, maskable has the ink ground); an unpublished icon
 study page (`icons.html`) previews it with the other variants, all saved as
 standalone SVGs in `icons/alternatives/`. The UI signature colour is the Luas
-tram-band yellow `#f4d93a` on a warm paper/charcoal palette with a dark ink
+tram-band yellow `#ffd100` on a warm paper/charcoal palette with a dark ink
 hero countdown card.
 Live times work locally on port 8000 and on GitHub Pages through the Cloudflare
 Worker relay in `worker/` (TII's feed sends no CORS header — see "Project
@@ -51,7 +51,7 @@ cross-line interchange guidance; straight-line distance).
 | Refresh vendored stops | `./tools/refresh-stops.sh` (needs `curl` and Python 3) |
 | Redeploy Worker (optional) | Paste `worker/luas-forecast.js` into the Cloudflare dashboard, or `npx wrangler deploy --config worker/wrangler.toml` |
 | Publish dry run | `./publish.sh --no-push` |
-| Publish to GitHub Pages | `./publish.sh` (runs tests, stamps version, tags `vX.(Y+1)`, pushes main + tag + `public`) |
+| Publish to GitHub Pages | `./publish.sh` (runs tests, stamps version, tags `vX.(Y+1)`, pushes main + tag + `public`); `./publish.sh --version v1.0` for an explicit version |
 | Syntax check | `for f in js/luas.js js/stops.js js/app.js sw.js worker/luas-forecast.js; do node --check "$f"; done` |
 
 A service worker needs a secure context: `http://localhost` / `http://127.0.0.1`
@@ -68,7 +68,7 @@ shape locally, serve the parent directory and open `/luas/`.
 | `js/app.js` | DOM rendering, searchable destination combobox (`role=combobox` + `role=listbox`, mousedown/touch-safe selection, keyboard navigation), destination-first flow with geolocation nearest stop across both lines (`nearestJourneyOrigins`) and manual **From** override grouped into direct/change optgroups, **Use my location** retry, cross-line **Interchange / Not final destination** badge and callout (change stop, walk, onward direction), URL state (`?to=…&from=…`), earlier short-turn/branch card (live ticking), full "Next times" departure list with faded/labelled unsuitable rows (live ticking), live fetch with 30-second refresh, ticking countdown ring, service-worker registration, install prompt, offline/online toasts. |
 | `manifest.webmanifest` | Name, icons, colours, `display: standalone`, relative `start_url: "./"` and `scope: "./"`. |
 | `sw.js` | Service worker: cache-first app shell keyed by `const VERSION` (bumped by `publish.sh`); same-origin GETs only; forecasts are never cached. |
-| `icons/` | Active **Signature** icon: `icon.svg` (transparent background, ink tram `#1b2022`, cream windscreen `#f4efe3`, yellow band/rail `#f4d93a`) and `icon-maskable.svg` (full-bleed ink ground, cream tram, yellow band, artwork scaled into safe zone), plus generated PNGs: `icon-180.png` (apple-touch, opaque ink), `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`. The header brand mark in `index.html` uses the ink/cream/yellow palette. |
+| `icons/` | Active **Signature** icon: `icon.svg` (transparent background, ink tram `#1b2022`, cream windscreen `#f4efe3`, yellow band/rail `#ffd100`) and `icon-maskable.svg` (full-bleed ink ground, cream tram, yellow band, artwork scaled into safe zone), plus generated PNGs: `icon-180.png` (apple-touch, opaque ink), `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`. The header brand mark in `index.html` uses the ink/cream/yellow palette. |
 | `icons/alternatives/` | Every icon study variant kept as a standalone full-bleed SVG: `signature.svg` (active), `current.svg` (old purple baseline), `sand.svg`, `linen.svg`, `slate.svg`, `graphite.svg`, `clay.svg`, `moss.svg`, `ink.svg`, `profile-linen.svg`, `profile-slate.svg`, `profile-clay.svg`. |
 | `icons.html` | Self-contained icon study page (inline SVG `<symbol>`s, no script, no external assets) showing Signature (marked in use), the original purple icon, Sand, six front-on pantograph designs (Linen, Slate, Graphite, Clay, Moss, Ink) and three profile pantograph designs (Profile Linen, Profile Slate, Profile Clay) with home-screen, circle, small-size and maskable safe-zone previews. Not in `SITE_FILES` (study page only); the `icons/alternatives/` SVGs are kept in sync with its symbols. |
 | `docs/screenshot.png` | App screenshot embedded in `README.md` (dark theme, Dundrum → Central Park). Not published to `public`. |
@@ -361,7 +361,7 @@ attribute.
     never inject feed text with `innerHTML`.
   - Geolocation only after a destination is chosen; always allow the manual
     start override and handle denial/timeout gracefully.
-  - UI style rules: signature yellow `--yellow: #f4d93a` (Luas tram band) on
+  - UI style rules: signature yellow `--yellow: #ffd100` (Luas tram band) on
     a warm paper/stone light background and charcoal dark background, with an
     always-dark ink hero countdown card (yellow ring, minutes number). Keep the interface minimal: no Inbound/Outbound labels in the UI
     (directions remain internal in `journeyPlan`), no "service normal" badge
@@ -456,7 +456,7 @@ attribute.
 - **Best Practices**:
   - Keep the icon art flat (no gradients, filters or dashes) so it rasterises
     cleanly without an SVG delegate. The active icon is Signature: yellow
-    `#f4d93a` band/rail, ink `#1b2022`, warm cream `#f4efe3`; the rounded
+    `#ffd100` band/rail, ink `#1b2022`, warm cream `#f4efe3`; the rounded
     `icons/icon.svg` uses a transparent background, while
     `icons/icon-maskable.svg` is full-bleed ink with artwork scaled 0.8 inside
     `translate(6.4 6.4)`. Older variants remain in `icons/alternatives/` and

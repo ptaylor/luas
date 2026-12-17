@@ -21,7 +21,7 @@ Live site: <https://ptaylor.github.io/luas/>
 
 **Design:** warm paper/stone background in light mode, deep charcoal in dark,
 and always-dark countdown card with the Luas tram-band **yellow**
-(`#f4d93a`) as the signature colour — countdown ring, minutes number and
+(`#ffd100`) as the signature colour — countdown ring, minutes number and
 icon band. Deliberately minimal: no Inbound/Outbound labels, no
 "service normal" badge (shown only when disrupted), no "updated" text, no
 "Refresh" label (icon only, bottom right), no manual-pick note and no “N
@@ -170,8 +170,9 @@ that branch once:
 Then:
 
 ```sh
-./publish.sh --no-push   # show the next version and URL; changes nothing
-./publish.sh             # test, stamp, tag, push main + tag + public
+./publish.sh --no-push          # show the next version and URL; changes nothing
+./publish.sh                    # test, stamp, tag, push main + tag + public
+./publish.sh --version v1.0     # same, but choose an explicit release version
 ```
 
 The site is served at <https://ptaylor.github.io/luas/>. All asset URLs are
@@ -242,7 +243,7 @@ Agency); the older `/xml/getstopinform.xml` path is gone and returns 404.
 | `js/app.js` | DOM rendering, searchable destination combobox (touch/keyboard, mobile-friendly), destination-first flow, geolocation and nearest-stop selection across both lines with manual override, cross-line "Interchange / Not final destination" callout, URL state, live fetch and 30-second refresh, ticking countdown, full next-times list with faded unsuitable rows, service-worker registration, install prompt, offline/online handling. |
 | `manifest.webmanifest` | Name, icons, colours, `display: standalone`, relative `start_url`/`scope`. |
 | `sw.js` | Service worker: cache-first app shell keyed by `VERSION`; same-origin GETs only; never caches live forecasts. |
-| `icons/` | Active **Signature** icon sources: `icon.svg` (transparent background, ink tram, cream windscreen, yellow `#f4d93a` band and rail) and `icon-maskable.svg` (ink ground, cream tram, yellow band) plus generated PNGs (180, 192, 512, 512 maskable). |
+| `icons/` | Active **Signature** icon sources: `icon.svg` (transparent background, ink tram, cream windscreen, yellow `#ffd100` band and rail) and `icon-maskable.svg` (ink ground, cream tram, yellow band) plus generated PNGs (180, 192, 512, 512 maskable). |
 | `icons/alternatives/` | All twelve icon study variants saved as standalone full-bleed SVG files (`signature`, `current`, `sand`, `linen`, `slate`, `graphite`, `clay`, `moss`, `ink`, `profile-linen`, `profile-slate`, `profile-clay`). |
 | `icons.html` | Self-contained icon study page (open `/icons.html` locally): Signature (marked in use), original purple icon, Sand, six front-on pantograph designs and three profile pantograph designs shown at app, maskable, circular and small sizes with a safe-zone guide. Not published. |
 | `docs/screenshot.png` | App screenshot used in this README (1308×1654 PNG, dark theme). Not published to GitHub Pages. |

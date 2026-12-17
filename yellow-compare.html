@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Side-by-side comparison of the previous Luas signature yellow #F4D93A, candidate #AC6F01 and chosen #FFD100 in real UI contexts.">
+<title>Yellow comparison — #F4D93A vs #AC6F01 vs #FFD100</title>
+<style>
+  :root {
+    --bg: #f3efe4;
+    --card: #fffdf7;
+    --line: #e2dbca;
+    --ink: #1b2022;
+    --ink-soft: #586164;
+    --ink-faint: #7a8282;
+    --hero: #1d2325;
+    --hero-line: rgba(255, 255, 255, .14);
+    --cream: #f4efe3;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 28px 18px 40px;
+    background: radial-gradient(900px 420px at 10% -10%, rgba(244, 217, 58, .16), transparent 62%), var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 1320px; margin: 0 auto; }
+  header { margin-bottom: 20px; }
+  .eyebrow {
+    margin: 0 0 6px;
+    font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: #735c00;
+  }
+  h1 { margin: 0; font-size: clamp(1.6rem, 4.5vw, 2.2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }
+  .lede { margin: 8px 0 0; max-width: 48rem; color: var(--ink-soft); }
+  .compare { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .option {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(27, 32, 34, .04), 0 22px 44px -28px rgba(27, 32, 34, .35);
+  }
+  .swatch {
+    height: 108px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 14px 18px;
+    font-weight: 800;
+  }
+  .swatch .hex { font-size: 1.25rem; letter-spacing: -.01em; }
+  .swatch .tag {
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(0, 0, 0, .18);
+    font-size: .66rem; letter-spacing: .1em; text-transform: uppercase;
+  }
+  .swatch.a { background: #f4d93a; color: #1b2022; }
+  .swatch.a .tag { background: rgba(27, 32, 34, .14); color: #1b2022; }
+  .swatch.b { background: #ac6f01; color: #fff8e8; }
+  .swatch.b .tag { background: rgba(0, 0, 0, .22); color: #fff8e8; }
+  .swatch.c { background: #ffd100; color: #1b2022; }
+  .swatch.c .tag { background: rgba(27, 32, 34, .14); color: #1b2022; }
+  .body { padding: 18px; display: grid; gap: 16px; }
+  .desc { margin: 0; color: var(--ink-soft); font-size: .9rem; }
+  .desc strong { color: var(--ink); }
+
+  /* miniature countdown card in each colour */
+  .hero {
+    position: relative; overflow: hidden;
+    background: var(--hero);
+    color: #f7f4ea;
+    border-radius: 18px;
+    padding: 18px 18px 14px;
+  }
+  .hero .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px; border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    font-size: .72rem; font-weight: 800;
+  }
+  .hero .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #66d9a0; }
+  .hero .body-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
+  .hero .kicker { margin: 0; font-size: .76rem; font-weight: 700; color: #b7bfbc; }
+  .hero h2 { margin: 4px 0 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.08; }
+  .ring { position: relative; width: 108px; height: 108px; flex: none; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .ring .track { fill: none; stroke: var(--hero-line); stroke-width: 9; }
+  .ring .progress { fill: none; stroke: var(--c); stroke-width: 9; stroke-linecap: round; }
+  .ring .face {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; line-height: 1;
+  }
+  .ring .num { font-size: 2.1rem; font-weight: 800; letter-spacing: -.04em; color: var(--c); }
+  .ring .unit { margin-top: 4px; font-size: .62rem; font-weight: 800; letter-spacing: .14em; color: #b7bfbc; }
+  .hero .foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .hero .refresh {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid var(--hero-line);
+    display: grid; place-items: center; color: #f7f4ea;
+  }
+  .hero .refresh svg { width: 16px; height: 16px; }
+
+  .light-sample {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: .84rem; font-weight: 750;
+  }
+  .light-sample span:first-child { color: var(--ink-soft); font-weight: 600; }
+  .link-a { color: #735c00; }
+  .link-b { color: #ac6f01; }
+  .chip-c {
+    padding: 4px 10px; border-radius: 999px;
+    background: #ffd100; color: #1b2022;
+    font-size: .78rem; font-weight: 750;
+  }
+
+  .icons-row { display: flex; align-items: center; gap: 12px; }
+  .icon-tile { width: 54px; height: 54px; border-radius: 13px; overflow: hidden; background: #1b2022; flex: none; }
+  .icon-tile svg { display: block; width: 100%; height: 100%; }
+  .icon-tile.clear { background: transparent; box-shadow: 0 0 0 1px var(--line); }
+  .icon-note { font-size: .78rem; color: var(--ink-faint); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  th, td { padding: 7px 6px; text-align: left; border-top: 1px solid var(--line); }
+  th { color: var(--ink-faint); font-weight: 650; }
+  td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: #1f7a54; font-weight: 700; }
+  .warn { color: #8a5a00; font-weight: 700; }
+  .fail { color: #b33a32; font-weight: 700; }
+  .note {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: .86rem;
+  }
+  .note strong { color: var(--ink); }
+  footer { margin-top: 24px; color: var(--ink-faint); font-size: .76rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Colour study</p>
+    <h1>#F4D93A vs #AC6F01 vs #FFD100</h1>
+    <p class="lede">The previous signature yellow beside the candidate burnt-ochre <code>#AC6F01</code> and the chosen saturated golden <code>#FFD100</code>, shown in the real contexts where the colour is used: the dark countdown card, the icon, and light-surface controls.</p>
+  </header>
+
+  <div class="compare">
+    <!-- F4D93A -->
+    <section class="option">
+      <div class="swatch a">
+        <span class="hex">#F4D93A</span>
+        <span class="tag">Previous</span>
+      </div>
+      <div class="body">
+        <p class="desc"><strong>Bright warm lemon.</strong> High-energy tram-band yellow. Dominates dark surfaces; on light surfaces it is only a shape colour, with dark ochre <code>#735C00</code> used for text.</p>
+
+        <div class="hero" style="--c: #f4d93a">
+          <span class="badge">Green Line</span>
+          <div class="body-row">
+            <div>
+              <p class="kicker">Next tram from Dundrum</p>
+              <h2>to Central Park</h2>
+            </div>
+            <div class="ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="track" cx="60" cy="60" r="52"></circle>
+                <circle class="progress" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="62"></circle>
+              </svg>
+              <div class="face"><span class="num">3</span><span class="unit">MIN</span></div>
+            </div>
+          </div>
+          <div class="foot"><span class="refresh" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span></div>
+        </div>
+
+        <div class="light-sample">
+          <span>Light-surface action</span>
+          <span class="link-a">Use my location</span>
+        </div>
+
+        <div class="icons-row">
+          <span class="icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1b2022"/><rect x="17" y="13" width="30" height="32" rx="8" fill="#f4efe3"/><rect x="21.5" y="18" width="21" height="12" rx="3" fill="#1b2022"/><rect x="21.5" y="33" width="21" height="3" rx="1.5" fill="#f4d93a"/><circle cx="24" cy="40" r="2.2" fill="#1b2022"/><circle cx="40" cy="40" r="2.2" fill="#1b2022"/><rect x="22" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/><rect x="37.5" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/><rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#f4d93a"/></svg>
+          </span>
+          <span class="icon-note">Maskable ink tile — band and rail in #F4D93A.</span>
+        </div>
+
+        <table>
+          <thead><tr><th>Surface</th><th>Contrast</th><th>AA</th></tr></thead>
+          <tbody>
+            <tr><td>Ink hero <code>#1D2325</code></td><td>11.24 : 1</td><td class="ok">AAA</td></tr>
+            <tr><td>Dark bg <code>#141718</code></td><td>12.73 : 1</td><td class="ok">AAA</td></tr>
+            <tr><td>Card <code>#FFFDF7</code></td><td>1.39 : 1</td><td class="fail">Decorative only</td></tr>
+            <tr><td>Paper <code>#F3EFE4</code></td><td>1.23 : 1</td><td class="fail">Decorative only</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AC6F01 -->
+    <section class="option">
+      <div class="swatch b">
+        <span class="hex">#AC6F01</span>
+        <span class="tag">Candidate</span>
+      </div>
+      <div class="body">
+        <p class="desc"><strong>Deep amber / burnt ochre.</strong> More muted and earthy, reads like aged brass. Holds its own as text on light surfaces, but is lower-contrast on ink.</p>
+
+        <div class="hero" style="--c: #ac6f01">
+          <span class="badge">Green Line</span>
+          <div class="body-row">
+            <div>
+              <p class="kicker">Next tram from Dundrum</p>
+              <h2>to Central Park</h2>
+            </div>
+            <div class="ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="track" cx="60" cy="60" r="52"></circle>
+                <circle class="progress" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="62"></circle>
+              </svg>
+              <div class="face"><span class="num">3</span><span class="unit">MIN</span></div>
+            </div>
+          </div>
+          <div class="foot"><span class="refresh" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span></div>
+        </div>
+
+        <div class="light-sample">
+          <span>Light-surface action</span>
+          <span class="link-b">Use my location</span>
+        </div>
+
+        <div class="icons-row">
+          <span class="icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1b2022"/><rect x="17" y="13" width="30" height="32" rx="8" fill="#f4efe3"/><rect x="21.5" y="18" width="21" height="12" rx="3" fill="#1b2022"/><rect x="21.5" y="33" width="21" height="3" rx="1.5" fill="#ac6f01"/><circle cx="24" cy="40" r="2.2" fill="#1b2022"/><circle cx="40" cy="40" r="2.2" fill="#1b2022"/><rect x="22" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/><rect x="37.5" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/><rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#ac6f01"/></svg>
+          </span>
+          <span class="icon-note">Maskable ink tile — band and rail in #AC6F01.</span>
+        </div>
+
+        <table>
+          <thead><tr><th>Surface</th><th>Contrast</th><th>AA</th></tr></thead>
+          <tbody>
+            <tr><td>Ink hero <code>#1D2325</code></td><td>3.81 : 1</td><td class="warn">Large text only</td></tr>
+            <tr><td>Dark bg <code>#141718</code></td><td>4.31 : 1</td><td class="warn">Large text only</td></tr>
+            <tr><td>Card <code>#FFFDF7</code></td><td>4.11 : 1</td><td class="warn">Large text only</td></tr>
+            <tr><td>Paper <code>#F3EFE4</code></td><td>3.63 : 1</td><td class="warn">Large text only</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <!-- FFD100 -->
+    <section class="option">
+      <div class="swatch c">
+        <span class="hex">#FFD100</span>
+        <span class="tag">Chosen</span>
+      </div>
+      <div class="body">
+        <p class="desc"><strong>Saturated golden yellow.</strong> Brighter and slightly deeper than #F4D93A, with a richer golden cast. Strong on dark surfaces (10.9:1); on light surfaces it still disappears, so use it as a shape/tile colour with ink or dark-ochre text.</p>
+
+        <div class="hero" style="--c: #ffd100">
+          <span class="badge">Green Line</span>
+          <div class="body-row">
+            <div>
+              <p class="kicker">Next tram from Dundrum</p>
+              <h2>to Central Park</h2>
+            </div>
+            <div class="ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="track" cx="60" cy="60" r="52"></circle>
+                <circle class="progress" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="62"></circle>
+              </svg>
+              <div class="face"><span class="num">3</span><span class="unit">MIN</span></div>
+            </div>
+          </div>
+          <div class="foot"><span class="refresh" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span></div>
+        </div>
+
+        <div class="light-sample">
+          <span>Light-surface tile</span>
+          <span class="chip-c">Use my location</span>
+        </div>
+
+        <div class="icons-row">
+          <span class="icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1b2022"/><rect x="17" y="13" width="30" height="32" rx="8" fill="#f4efe3"/><rect x="21.5" y="18" width="21" height="12" rx="3" fill="#1b2022"/><rect x="21.5" y="33" width="21" height="3" rx="1.5" fill="#ffd100"/><circle cx="24" cy="40" r="2.2" fill="#1b2022"/><circle cx="40" cy="40" r="2.2" fill="#1b2022"/><rect x="22" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/><rect x="37.5" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/><rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#ffd100"/></svg>
+          </span>
+          <span class="icon-note">Maskable ink tile — band and rail in #FFD100.</span>
+        </div>
+
+        <table>
+          <thead><tr><th>Surface</th><th>Contrast</th><th>AA</th></tr></thead>
+          <tbody>
+            <tr><td>Ink hero <code>#1D2325</code></td><td>10.89 : 1</td><td class="ok">AAA</td></tr>
+            <tr><td>Dark bg <code>#141718</code></td><td>12.33 : 1</td><td class="ok">AAA</td></tr>
+            <tr><td>Ink text on <code>#FFD100</code></td><td>11.26 : 1</td><td class="ok">AAA</td></tr>
+            <tr><td>Card <code>#FFFDF7</code></td><td>1.44 : 1</td><td class="fail">Decorative only</td></tr>
+            <tr><td>Paper <code>#F3EFE4</code></td><td>1.27 : 1</td><td class="fail">Decorative only</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <p class="note"><strong>Trade-off:</strong> <code>#F4D93A</code> gives the countdown ring and minutes huge contrast on ink (11.2:1) but disappears on light surfaces; <code>#AC6F01</code> is calmer and more brand-neutral, usable as text on light cards (4.1:1) but only reaches 3.8:1 on the dark hero card, so it works for the large minutes number and ring but not small text on ink. <code>#FFD100</code> is now the chosen signature colour: in the same family as the previous yellow — a deeper, more saturated golden — with nearly identical contrast (10.9:1 on ink vs 11.2:1), so the choice between them is mostly temperature: #F4D93A is lighter and more lemon, #FFD100 warmer and more golden. A possible middle ground is <code>#E8B923</code> or keeping <code>#F4D93A</code> only on the dark card and <code>#AC6F01</code> for links/icons on light.</p>
+
+  <footer>Comparison page — colours computed with the WCAG relative-luminance formula. Written with AI assistance: Claude Code (DeepSeek Flash / deepseek-flash, effort: high).</footer>
+</main>
+</body>
+</html>

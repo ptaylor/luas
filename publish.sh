@@ -13,11 +13,19 @@ set -euo pipefail
 #   Branch: public, /(root)
 #
 # Usage:
-#   ./publish.sh --no-push   # show the next version and URL without touching git
-#   ./publish.sh             # test, stamp version, tag it, push main + tag + public
+#   ./publish.sh --no-push             # show the next version and URL without touching git
+#   ./publish.sh                       # test, stamp version, tag it, push main + tag + public
+#   ./publish.sh --version v1.0        # same, but publish an explicit version (e.g. 1.0)
 
 NO_PUSH=false
-[[ "${1:-}" == "--no-push" ]] && NO_PUSH=true
+VERSION_ARG=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --no-push) NO_PUSH=true; shift ;;
+    --version) VERSION_ARG="${2:-}"; shift 2 ;;
+    *) echo "Unknown option: $1" >&2; exit 1 ;;
+  esac
+done
 
 URL="https://ptaylor.github.io/luas/"
 PAGES_BRANCH="${PUBLISH_BRANCH:-public}"
@@ -31,14 +39,22 @@ SITE_FILES=(
   icons
 )
 
-# --- Next version from the latest tag ---
-LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0")
-if [[ "$LATEST_TAG" =~ ^v([0-9]+)\.([0-9]+)$ ]]; then
-  MAJOR="${BASH_REMATCH[1]}"
-  MINOR="${BASH_REMATCH[2]}"
-  NEXT_VERSION="v${MAJOR}.$((MINOR + 1))"
+# --- Next version from the latest tag (or an explicit --version) ---
+if [[ -n "$VERSION_ARG" ]]; then
+  if [[ ! "$VERSION_ARG" =~ ^v[0-9]+\.[0-9]+$ ]]; then
+    echo "Version must look like v1.0" >&2
+    exit 1
+  fi
+  NEXT_VERSION="$VERSION_ARG"
 else
-  NEXT_VERSION="v1.0"
+  LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0")
+  if [[ "$LATEST_TAG" =~ ^v([0-9]+)\.([0-9]+)$ ]]; then
+    MAJOR="${BASH_REMATCH[1]}"
+    MINOR="${BASH_REMATCH[2]}"
+    NEXT_VERSION="v${MAJOR}.$((MINOR + 1))"
+  else
+    NEXT_VERSION="v1.0"
+  fi
 fi
 
 if $NO_PUSH; then

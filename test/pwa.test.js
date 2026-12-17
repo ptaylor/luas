@@ -191,7 +191,7 @@ test("active Signature icon is in place and all study alternatives are saved as 
   assert.ok(!/<rect width="64" height="64"/.test(icon), "rounded icon uses a transparent background");
   assert.match(maskable, /<rect width="64" height="64" fill="#1b2022"\/>/);
   for (const svg of [icon, maskable]) {
-    assert.ok(svg.includes('fill="#f4d93a"'), "yellow signature band/rail");
+    assert.ok(svg.includes('fill="#ffd100"'), "yellow signature band/rail");
     assert.ok(svg.includes("#1b2022"), "ink colour");
     assert.ok(svg.includes("#f4efe3"), "warm cream tram colour");
     assert.ok(!svg.includes("#4b1f7a"), "old purple background must be gone");
