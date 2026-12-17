@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://luas-forcast.pftylr.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Luas — next tram</title>
 <meta name="description" content="How long until the next Luas to your destination, from any Dublin tram stop. Fast, clear and installable as an app.">
-<meta name="version" content="v0.6">
+<meta name="version" content="v1.0">
 <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#120e17" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
@@ -22,7 +22,7 @@
 /* ------------------------------------------------------------------ tokens */
 :root {
   --bg: #f3efe4;
-  --bg-glow-1: rgba(244, 217, 58, .24);
+  --bg-glow-1: rgba(255, 209, 0, .24);
   --bg-glow-2: rgba(27, 32, 34, .05);
   --card: #fffdf7;
   --card-2: #f0ebdd;
@@ -31,7 +31,7 @@
   --ink-faint: #737b7c;
   --line: #e5dfcf;
   --line-strong: #d4cbb7;
-  --yellow: #f4d93a;
+  --yellow: #ffd100;
   --yellow-ink: #1b2022;
   --yellow-tint: #fbf2c4;
   --accent: #735c00;
@@ -55,7 +55,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #141718;
-    --bg-glow-1: rgba(244, 217, 58, .07);
+    --bg-glow-1: rgba(255, 209, 0, .07);
     --bg-glow-2: rgba(255, 255, 255, .025);
     --card: #1c2022;
     --card-2: #24292b;
@@ -64,11 +64,11 @@
     --ink-faint: #909896;
     --line: #2c3335;
     --line-strong: #3b4447;
-    --yellow: #f4d93a;
+    --yellow: #ffd100;
     --yellow-ink: #1b2022;
     --yellow-tint: #33301a;
-    --accent: #f4d93a;
-    --focus: #f4d93a;
+    --accent: #ffd100;
+    --focus: #ffd100;
     --red: #ff8580;
     --green: #5fd29c;
     --amber: #f0c24f;
@@ -105,7 +105,7 @@ body {
 button, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2.5px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
-::selection { background: rgba(244, 217, 58, .45); }
+::selection { background: rgba(255, 209, 0, .45); }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -438,15 +438,15 @@ button { cursor: pointer; }
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 11px; border-radius: 999px;
   font-size: .76rem; font-weight: 750;
-  background: rgba(244, 217, 58, .16);
+  background: rgba(255, 209, 0, .16);
   color: var(--yellow);
 }
 .interchange-callout {
   margin-top: 16px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(244, 217, 58, .10);
-  border: 1px solid rgba(244, 217, 58, .22);
+  background: rgba(255, 209, 0, .10);
+  border: 1px solid rgba(255, 209, 0, .22);
   display: grid;
   gap: 3px;
 }
@@ -676,12 +676,12 @@ button { cursor: pointer; }
       <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="17" y="13" width="30" height="32" rx="8" fill="#f4efe3"/>
         <rect x="21.5" y="18" width="21" height="12" rx="3" fill="#1b2022"/>
-        <rect x="21.5" y="33" width="21" height="3" rx="1.5" fill="#f4d93a"/>
+        <rect x="21.5" y="33" width="21" height="3" rx="1.5" fill="#ffd100"/>
         <circle cx="24" cy="40" r="2.2" fill="#1b2022"/>
         <circle cx="40" cy="40" r="2.2" fill="#1b2022"/>
         <rect x="22" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/>
         <rect x="37.5" y="47" width="4.5" height="5" rx="1.6" fill="#f4efe3"/>
-        <rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#f4d93a"/>
+        <rect x="15" y="54" width="34" height="3.5" rx="1.75" fill="#ffd100"/>
       </svg>
     </span>
     <div>
